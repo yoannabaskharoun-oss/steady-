@@ -1,0 +1,7 @@
+{
+  "name": "steady",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "description": "Steady: study hours, syllabus tracking, active recall and exam pacing for senior students."
+}

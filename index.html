@@ -1,0 +1,1179 @@
+<!DOCTYPE html>
+<html lang="en-AU">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Steady</title>
+<meta name="claude:search" content="A study command centre for senior high school students: log and rate study sessions against weekly, monthly and yearly goals, get coaching feedback and a next-session plan, run focus and exam-pacing timers, track every syllabus dot point for six Queensland senior subjects through four mastery stages, revise with spaced-repetition active recall cards, generate practice questions from syllabus dot points or uploaded notes, keep a mistake log with retests, and search a library of past papers. Dark navy dashboard with a progress ring and countdown cards. Similar to a study planner, flashcard app or exam prep tracker.">
+<meta name="description" content="Steady: study hours, syllabus tracking, active recall and exam pacing for senior students.">
+<meta name="theme-color" content="#0b1433">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icon-192.png">
+<link rel="apple-touch-icon" href="icon-192.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Red+Hat+Display:wght@600;800&family=Red+Hat+Text:wght@400;500;700&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:dark;--bg:#0b1433;--p:#131e48;--p2:#1b2860;--ln:#2a3a7a;--ink:#eef1ff;--mut:#a9b3dd;--a:#f7e463;--t:#4fc1c6;--r:#e8452c;--b:#8fa0ff}
+*{box-sizing:border-box;min-width:0}
+html,body{margin:0;background:var(--bg);color:var(--ink)}
+body{font:16px/1.55 "Red Hat Text",system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3{font-family:"Red Hat Display",system-ui,sans-serif;line-height:1.05;margin:0}
+h2{font-size:clamp(26px,3.4vw,36px);font-weight:800}h3{font-size:19px;font-weight:600}
+button,input,select,textarea{font:inherit;font-size:16px;color:var(--ink)}
+input,select,textarea{background:var(--bg);border:1px solid var(--ln);border-radius:10px;padding:10px 12px;min-height:44px;width:100%}
+button{min-height:44px;border:0;border-radius:10px;padding:0 16px;background:var(--p2);cursor:pointer;font-weight:700}
+button.go{background:var(--a);color:#0b1433}button.ghost{background:none;border:1px solid var(--ln)}
+button:disabled{opacity:.5;cursor:default}
+:focus-visible{outline:3px solid var(--a);outline-offset:2px}
+a{color:var(--t)}.mut{color:var(--mut)}.sm{font-size:14px}
+.band{padding-block:clamp(20px,3vw,40px);padding-inline:max(4vw,16px)}.wrap{max-width:1240px;margin:0 auto}
+.card{background:var(--p);border-radius:16px;padding:clamp(16px,2vw,24px)}
+.row{display:flex;flex-wrap:wrap;gap:10px;align-items:center}
+.grid{display:grid;gap:16px}.scroll{overflow-x:auto}
+.tag{display:inline-block;font-size:13px;padding:2px 8px;border-radius:20px;background:var(--bg);color:var(--mut);margin-right:4px}
+.empty{border:1px dashed var(--ln);border-radius:14px;padding:18px;color:var(--mut)}
+.x{min-height:36px;padding:0 10px;background:none;color:var(--mut)}
+.ico{width:44px;padding:0;display:grid;place-items:center}
+[hidden]{display:none!important}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+<script>new MutationObserver(()=>{for(const c of document.querySelectorAll('.stack td:not([data-l])')){let i=0,p=c;while(p=p.previousElementSibling)i+=p.colSpan;c.dataset.l=c.closest('table').rows[0].cells[i]?.textContent||''}}).observe(document,{childList:true,subtree:true})</script>
+</head>
+<body>
+
+<style>
+header{position:sticky;top:0;z-index:5;background:var(--bg);border-bottom:1px solid var(--ln)}
+header .wrap{display:flex;gap:16px;align-items:center;padding:12px max(4vw,16px) 0;flex-wrap:wrap}
+header h1{font-size:32px;font-weight:800;letter-spacing:-.5px}
+header h1 span{color:var(--a)}
+#sync{margin-left:auto;font-size:14px;color:var(--mut)}
+nav{display:flex;gap:4px;max-width:1240px;margin:0 auto;padding:8px max(4vw,16px) 0}
+nav a{flex:none;padding:10px 14px;border-radius:10px 10px 0 0;color:var(--mut);text-decoration:none;font-weight:700;min-height:44px;display:flex;align-items:center}
+nav a[aria-current]{color:var(--ink);background:var(--p);box-shadow:inset 0 -3px var(--a)}
+</style>
+<header>
+  <div class="wrap"><h1>Steady<span>.</span></h1><span id="sync">Saved on this device</span><button class="ghost" id="openData">Subjects &amp; data</button></div>
+  <nav class="scroll" id="nav">
+    <a href="#dashboard">Dashboard</a><a href="#coach">Coach</a><a href="#timer">Study &amp; exam timer</a><a href="#syllabus">Syllabus matrix</a><a href="#recall">Active recall</a><a href="#mistakes">Mistake &amp; CUF log</a><a href="#resources">Resource search</a>
+  </nav>
+</header>
+
+<main>
+<!-- DASHBOARD -->
+<style>
+#v-dashboard .top{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,1fr);gap:16px}
+@media(max-width:820px){#v-dashboard .top{grid-template-columns:minmax(0,1fr)}}
+.ringbox{display:grid;grid-template-columns:auto minmax(0,1fr);gap:24px;align-items:center}
+@media(max-width:520px){.ringbox{grid-template-columns:minmax(0,1fr);justify-items:center;text-align:center}}
+#ring{width:min(260px,62vw);height:auto}
+.bal{display:grid;gap:10px;margin-top:8px}
+.bal div{display:grid;grid-template-columns:8.5em minmax(0,1fr) 3.6em;gap:10px;align-items:center;font-size:14px}
+.bal i{display:block;height:14px;border-radius:7px;background:var(--p2)}.bal b{display:block;height:100%;border-radius:7px}
+.ias{display:grid;grid-template-columns:repeat(auto-fill,minmax(180px,1fr));gap:12px}
+.ia{background:var(--p2);border-radius:14px;padding:14px;display:grid;gap:4px}
+.ia .n{font:800 34px/1 "Red Hat Display",sans-serif}
+.ia.hot .n{color:var(--r)}.ia.warm .n{color:var(--a)}
+.q{display:grid;gap:8px}
+.qi{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:10px;align-items:center;background:var(--p2);border-radius:12px;padding:10px 12px}
+.btnlink{background:var(--a);color:#0b1433;font-weight:700;text-decoration:none;border-radius:10px;padding:10px 16px;min-height:44px;display:inline-flex;align-items:center}
+.rc{display:flex;justify-content:space-between;align-items:center;gap:10px;background:var(--bg);border-radius:12px;padding:12px 14px}
+.rc b{font:800 28px/1 "Red Hat Display",sans-serif;color:var(--t)}
+</style>
+<section id="v-dashboard" class="band"><div class="wrap grid">
+  <div class="top">
+    <div class="card grid">
+      <div class="ringbox">
+        <svg id="ring" viewBox="0 0 200 200" role="img" aria-label="Weekly study hours"></svg>
+        <div class="grid" style="gap:6px">
+          <h2>This week</h2>
+          <p class="mut" id="wkSub" style="margin:0"></p>
+          <div class="row"><a class="btnlink" href="#timer">Start a focus block</a></div>
+        </div>
+      </div>
+      <h3>Subject balance this week</h3>
+      <div class="bal" id="bal"></div>
+    </div>
+    <div class="card grid" style="align-content:start">
+      <a class="rc" href="#coach" style="text-decoration:none;color:inherit"><span><span class="sm mut">Coach</span><br><span id="dCoach" style="font:600 18px/1.3 'Red Hat Display',sans-serif"></span></span><span class="btnlink">Open</span></a>
+      <div class="rc"><span><b id="dRecall">0</b> recall cards due</span><a class="btnlink" href="#recall">Review</a></div>
+      <div class="row" style="justify-content:space-between"><h3>Retest queue · due today</h3><a href="#mistakes" class="sm">Log a mistake</a></div>
+      <div class="q" id="queue"></div>
+    </div>
+  </div>
+  <div class="card grid">
+    <h3>Internal assessment countdowns</h3>
+    <div class="ias" id="ias"></div>
+    <form id="iaForm" class="row">
+      <select id="iaSub" style="flex:1 1 150px" aria-label="Subject"></select>
+      <input id="iaName" style="flex:2 1 200px" placeholder="e.g. Physics IA2 student experiment" required>
+      <select id="iaKind" style="flex:1 1 120px" aria-label="Checkpoint"><option>Draft</option><option>Final</option><option>Exam</option></select>
+      <input id="iaDate" type="date" style="flex:1 1 150px" required aria-label="Due date">
+      <button class="go">Add</button>
+    </form>
+  </div>
+</div></section>
+
+<!-- COACH -->
+<style>
+#v-coach .top{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:16px}
+@media(max-width:860px){#v-coach .top{grid-template-columns:minmax(0,1fr)}}
+#cHead{font-size:clamp(28px,3.6vw,40px)}
+.gl{display:grid;gap:6px}
+.gb{position:relative;height:14px;border-radius:7px;background:var(--p2)}
+.gb b{display:block;height:100%;border-radius:7px}
+.gb i{position:absolute;top:-4px;width:3px;height:22px;background:var(--ink);border-radius:2px;transform:translateX(-1px)}
+.plan{background:var(--a);color:#0b1433}
+.plan .mut,.plan .sm{color:#2b3566}
+.plan button.go{background:#0b1433;color:var(--a)}.plan button.ghost{border-color:#0b1433;color:#0b1433}
+.steps2{margin:0;padding:0;list-style:none;display:grid;gap:8px;counter-reset:s}
+.steps2 li{display:grid;grid-template-columns:5em minmax(0,1fr);gap:10px;background:#fff6b8;border-radius:10px;padding:10px 12px}
+.ins{display:grid;gap:10px;grid-template-columns:repeat(auto-fill,minmax(min(100%,340px),1fr))}
+.ci{display:grid;grid-template-columns:12px minmax(0,1fr);gap:12px;background:var(--p2);border-radius:12px;padding:14px}
+.ci .dot{width:12px;height:12px;border-radius:6px;margin-top:4px}
+.ci b{display:block;margin:2px 0 4px}.ci p{margin:0;color:var(--mut);font-size:15px}
+table{width:100%;border-collapse:collapse}th,td{text-align:left;padding:10px 8px;border-bottom:1px solid var(--ln)}th{color:var(--mut);font-weight:500;font-size:14px}
+@media(max-width:600px){table{font-size:14px}.stack thead{display:none}.stack tr{display:grid;padding-block:10px;border-bottom:1px solid var(--ln)}.stack td{display:flow-root;border:0;padding:3px 0;padding-inline-start:9em;text-align:start}.stack td::before{content:attr(data-l);float:inline-start;width:8.5em;margin-inline-start:-9em;color:var(--mut)}}
+</style>
+<section id="v-coach" class="band" hidden><div class="wrap grid">
+  <div class="top">
+    <div class="card grid" style="align-content:start">
+      <span class="sm mut">Coach · based on everything you've logged</span>
+      <h2 id="cHead"></h2>
+      <p id="cMot" style="margin:0"></p>
+      <div class="grid" id="cGoals" style="gap:14px"></div>
+    </div>
+    <div class="card grid plan" style="align-content:start">
+      <h2>Your next session</h2>
+      <div id="cPlan" class="grid" style="gap:10px"></div>
+      <div class="row"><button class="go" id="cStart">Set up this block</button><button class="ghost" id="cPrac">Make questions for it</button></div>
+    </div>
+  </div>
+  <div class="card grid"><h3>What your study data says</h3><div class="ins" id="cIns"></div></div>
+  <div class="card grid"><h3>Subject by subject</h3><div class="scroll"><table class="stack" id="cTab"></table></div></div>
+  <div class="card grid"><h3>Written review</h3><p class="sm mut" style="margin:0" id="cAiNote"></p><div class="row"><button id="cAi">Get a written review</button></div><div id="cAiOut"></div></div>
+</div></section>
+
+<!-- TIMER -->
+<style>
+#v-timer .two{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:16px}
+@media(max-width:820px){#v-timer .two{grid-template-columns:minmax(0,1fr)}}
+.clock{font:800 clamp(64px,11vw,120px)/1 "Red Hat Display",sans-serif;font-variant-numeric:tabular-nums;text-align:center;margin:8px 0}
+.prog{height:10px;border-radius:5px;background:var(--p2);overflow:hidden}.prog b{display:block;height:100%;background:var(--a);width:0}
+.seg{display:flex;gap:6px;flex-wrap:wrap}.seg button{background:var(--p2)}.seg button[aria-pressed=true]{background:var(--a);color:#0b1433}
+.log{display:grid;gap:6px;max-height:280px;overflow:auto}
+.log div{display:grid;grid-template-columns:minmax(0,1fr) auto auto;gap:10px;align-items:center;font-size:14px;padding:8px 10px;background:var(--p2);border-radius:10px}
+#paceAt{font-size:18px;text-align:center}
+</style>
+<section id="v-timer" class="band" hidden><div class="wrap grid">
+  <div class="card grid" id="rate" hidden style="border:2px solid var(--a)">
+    <div class="row" style="justify-content:space-between"><h3>How did that block go?</h3><span class="sm mut" id="rateWhat"></span></div>
+    <div class="seg" id="rateQ"><button data-rq="1">1 · Distracted</button><button data-rq="2">2 · Patchy</button><button data-rq="3">3 · OK</button><button data-rq="4">4 · Focused</button><button data-rq="5">5 · Deep focus</button></div>
+    <div class="row"><select id="rateTopic" style="flex:1 1 220px" aria-label="Topic"></select><input id="rateNote" style="flex:2 1 260px" placeholder="What did you do? e.g. 2021 EA P1 Q1–8, lost 3 marks on chain rule"></div>
+    <div class="row"><button class="go" id="rateSave">Save</button><button class="x" id="rateSkip">Skip</button></div>
+  </div>
+  <div class="two">
+    <div class="card grid">
+      <h2>Focus block</h2>
+      <div class="seg" id="lenSeg"><button data-l="45">45 min</button><button data-l="50">50 min</button><button data-l="25">25 min</button></div>
+      <div class="row"><select id="tSub" style="flex:1 1 160px" aria-label="Subject"></select>
+        <select id="tTask" style="flex:1 1 140px" aria-label="Task type"><option>Practice</option><option>Drafting</option><option>Recall</option></select></div>
+      <div class="clock" id="tClock">50:00</div>
+      <div class="prog"><b id="tProg"></b></div>
+      <div class="row" style="justify-content:center"><button class="go" id="tStart">Start</button><button id="tPause">Pause</button><button class="ghost" id="tStop">Stop &amp; log</button></div>
+      <p class="mut sm" id="tNote" style="margin:0;text-align:center">Finished blocks log themselves. Stopping early logs the minutes you did.</p>
+    </div>
+    <div class="card grid">
+      <h2>Exam pacing</h2>
+      <div class="row"><label style="flex:1 1 120px">Total marks<input id="pMarks" type="number" min="1" value="20"></label>
+        <label style="flex:1 1 120px">Minutes per mark<input id="pRate" type="number" min="0.5" step="0.1" value="1.5"></label></div>
+      <div class="clock" id="pClock">30:00</div>
+      <div class="prog"><b id="pProg" style="background:var(--t)"></b></div>
+      <div id="paceAt" class="mut">Set the marks, then start.</div>
+      <div class="row" style="justify-content:center"><button class="go" id="pStart">Start</button><button class="ghost" id="pReset">Reset</button></div>
+    </div>
+  </div>
+  <div class="card grid">
+    <div class="row" style="justify-content:space-between"><h3>Recent sessions</h3>
+      <form id="manForm" class="row"><select id="mSub" aria-label="Subject" style="width:auto"></select><input id="mMin" type="number" min="1" placeholder="Minutes" style="width:110px" required><button>Add past session</button></form></div>
+    <div class="log" id="sessLog"></div>
+  </div>
+</div></section>
+
+<!-- SYLLABUS -->
+<style>
+.st{display:flex;gap:4px;flex-wrap:wrap}
+.st button{min-height:36px;padding:0 10px;font-size:13px;background:var(--bg);color:var(--mut);border:1px solid var(--ln)}
+.st button[aria-pressed=true]{color:#0b1433;border-color:transparent}
+.s0[aria-pressed=true]{background:var(--r)!important;color:#fff!important}.s1[aria-pressed=true]{background:var(--a)}.s2[aria-pressed=true]{background:var(--t)}.s3[aria-pressed=true]{background:var(--b)}
+.syl{display:grid;gap:8px}
+.th{display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap;margin:14px 2px 2px;font-size:18px}
+.th span{font:500 14px "Red Hat Text",sans-serif;color:var(--mut);display:flex;align-items:center;gap:6px;flex-wrap:wrap}
+.sr{display:grid;grid-template-columns:minmax(0,1fr) auto auto auto;gap:12px;align-items:center;background:var(--p2);border-radius:12px;padding:10px 12px}
+@media(max-width:760px){.sr{grid-template-columns:minmax(0,1fr) auto}.sr .st{grid-column:1/-1}}
+.ck{display:flex;gap:6px;align-items:center;font-size:13px;color:var(--mut);white-space:nowrap}
+.ck input{width:22px;height:22px;min-height:0;accent-color:var(--t)}
+.mx{display:flex;height:22px;border-radius:11px;overflow:hidden;background:var(--p2)}
+.mx b{display:block;height:100%}
+.attr{font-size:13px;color:var(--mut);margin:0}
+</style>
+<section id="v-syllabus" class="band" hidden><div class="wrap grid">
+  <div class="card grid">
+    <div class="row" style="justify-content:space-between"><h2>Syllabus matrix</h2><span class="mut" id="sylCount"></span></div>
+    <div class="mx" id="sylMix" aria-label="Mastery mix"></div>
+    <div class="row sm mut" id="sylKey"></div>
+    <div class="row"><select id="fSub" style="flex:1 1 160px" aria-label="Filter subject"></select>
+      <select id="fUnit" style="flex:1 1 110px" aria-label="Filter unit"><option value="">All units</option><option value="1">Unit 1</option><option value="2">Unit 2</option><option value="3">Unit 3</option><option value="4">Unit 4</option></select>
+      <select id="fStage" style="flex:1 1 140px" aria-label="Filter stage"><option value="">All stages</option><option value="0">Unseen</option><option value="1">Learning</option><option value="2">Exam-ready</option><option value="3">Mastered</option></select>
+      <input id="fText" style="flex:2 1 180px" placeholder="Find a dot point"></div>
+  </div>
+  <div class="syl" id="syl"></div>
+  <form id="sylForm" class="card row">
+    <select id="aSub" style="flex:1 1 150px" aria-label="Subject"></select>
+    <select id="aUnit" style="flex:0 1 100px" aria-label="Unit"><option value="1">Unit 1</option><option value="2">Unit 2</option><option value="3" selected>Unit 3</option><option value="4">Unit 4</option></select>
+    <input id="aTopic" style="flex:3 1 240px" placeholder="Add your own dot point, e.g. a school-specific text" required>
+    <button class="go">Add dot point</button>
+  </form>
+  <p class="attr">Syllabus dot points are condensed from the QCAA 2025 General senior syllabuses for these subjects: © State of Queensland (QCAA) 2024, licensed under <a href="https://creativecommons.org/licenses/by/4.0" target="_blank" rel="noopener">CC BY 4.0</a> (<a href="https://www.qcaa.qld.edu.au/copyright" target="_blank" rel="noopener">www.qcaa.qld.edu.au/copyright</a>). Steady is not made or endorsed by the QCAA. Check your school's work program for the exact wording and any updates.</p>
+</div></section>
+
+<!-- RECALL -->
+<style>
+#v-recall .two{display:grid;grid-template-columns:minmax(0,1.3fr) minmax(0,1fr);gap:16px}
+@media(max-width:860px){#v-recall .two{grid-template-columns:minmax(0,1fr)}}
+.flash{background:var(--bg);border-radius:16px;padding:clamp(18px,3vw,32px);min-height:240px;display:grid;gap:14px;align-content:start}
+.flash .qq{font:600 clamp(20px,2.4vw,26px)/1.3 "Red Hat Display",sans-serif;white-space:pre-wrap}
+.flash .aa{border-top:1px solid var(--ln);padding-top:14px;font-size:18px;white-space:pre-wrap}
+.grades{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px}
+.grades button{display:grid;place-items:center;line-height:1.2;padding:8px 4px}
+.grades small{font-weight:500;font-size:13px;opacity:.85}
+.g0{background:var(--r);color:#fff}.g1{background:#c9a73a;color:#0b1433}.g2{background:var(--t);color:#0b1433}.g3{background:var(--b);color:#0b1433}
+.dueBig{font:800 clamp(48px,7vw,72px)/1 "Red Hat Display",sans-serif;color:var(--t)}
+.drop{border:2px dashed var(--ln);border-radius:14px;padding:20px;text-align:center;display:grid;gap:8px;place-items:center}
+.drop.on{border-color:var(--a);background:var(--p2)}
+.gen{display:grid;gap:8px}
+.gq{display:grid;grid-template-columns:auto minmax(0,1fr) auto;gap:10px;align-items:start;background:var(--p2);border-radius:12px;padding:10px}
+.gq input[type=checkbox]{width:22px;height:22px;min-height:0;margin-top:10px;accent-color:var(--t)}
+.gq textarea{min-height:44px;resize:vertical}
+.cl{display:grid;gap:6px;max-height:420px;overflow:auto}
+</style>
+<section id="v-recall" class="band" hidden><div class="wrap grid">
+  <div class="two">
+    <div class="card grid" style="align-content:start">
+      <div class="row" style="justify-content:space-between"><h2>Active recall</h2>
+        <select id="rvSub" style="width:auto" aria-label="Review subject"></select></div>
+      <div id="rvIdle" class="flash" style="place-items:center;text-align:center">
+        <span class="dueBig" id="rvDue">0</span><span class="mut" id="rvDueTxt">cards due now</span>
+        <button class="go" id="rvStart">Start review</button>
+        <span class="sm mut">Answer in your head or write it below before you reveal. Grading yourself honestly sets when each card comes back.</span>
+      </div>
+      <div id="rvCard" hidden class="grid">
+        <div class="flash">
+          <div class="row sm mut" style="justify-content:space-between"><span id="rvMeta"></span><span id="rvLeft"></span></div>
+          <div class="qq" id="rvQ"></div>
+          <textarea id="rvMine" rows="3" placeholder="Write your answer first (optional)"></textarea>
+          <div class="aa" id="rvA" hidden></div>
+        </div>
+        <button class="go" id="rvShow">Show answer <span class="sm">(space)</span></button>
+        <div class="grades" id="rvGrades" hidden>
+          <button class="g0" data-g="0">Again<small id="gl0"></small></button><button class="g1" data-g="1">Hard<small id="gl1"></small></button><button class="g2" data-g="2">Good<small id="gl2"></small></button><button class="g3" data-g="3">Easy<small id="gl3"></small></button>
+        </div>
+        <button class="x" id="rvEnd">End session</button>
+      </div>
+    </div>
+    <div class="card grid" style="align-content:start">
+      <div class="seg" id="genMode" role="group" aria-label="Question source"><button data-mode="syl" aria-pressed="true">From the syllabus</button><button data-mode="doc" aria-pressed="false">From your notes</button></div>
+      <div id="pSyl" class="grid" style="gap:10px">
+        <h3>Questions from syllabus dot points</h3>
+        <p class="sm mut" style="margin:0">No notes needed. Calculation dot points get fresh numbered problems with worked answers. The rest get concept and exam-style questions with a checklist for a full answer.</p>
+        <div class="row"><select id="sqSub" style="flex:1 1 150px" aria-label="Subject"></select>
+          <select id="sqUnit" style="flex:1 1 110px" aria-label="Unit"><option value="">All units</option><option value="1">Unit 1</option><option value="2">Unit 2</option><option value="3">Unit 3</option><option value="4">Unit 4</option></select></div>
+        <select id="sqTopic" aria-label="Topic"><option value="">All topics</option></select>
+        <div class="row"><select id="sqFocus" style="flex:2 1 180px" aria-label="Which dot points"><option value="weak">Not exam-ready yet</option><option value="unseen">Unseen only</option><option value="all">Every dot point</option></select>
+          <select id="sqN" style="flex:1 1 150px" aria-label="How many"><option value="10">10 questions</option><option value="15" selected>15 questions</option><option value="20">20 questions</option><option value="30">30 questions</option></select></div>
+        <div class="row" style="gap:4px 16px"><label class="ck"><input type="checkbox" id="sqCalc" checked> Calculations with worked answers</label><label class="ck"><input type="checkbox" id="sqCon" checked> Concept and exam-style</label></div>
+        <button class="go" id="sqGo">Generate from syllabus</button>
+      </div>
+      <div id="pDoc" class="grid" style="gap:10px" hidden>
+        <h3>Make questions from your notes</h3>
+        <label class="drop" id="drop" for="docIn">
+          <b>Upload notes, a worksheet or a textbook chapter</b>
+          <span class="sm mut">PDF, Word (.docx), .txt or .md. Files are read on your device.</span>
+          <span class="btnlink" style="pointer-events:none">Choose files</span>
+          <input id="docIn" type="file" accept=".pdf,.docx,.txt,.md,text/plain,application/pdf,application/vnd.openxmlformats-officedocument.wordprocessingml.document" multiple hidden>
+        </label>
+        <details><summary class="sm">Or paste text</summary><textarea id="docPaste" rows="5" placeholder="Paste notes here" style="margin-top:8px"></textarea></details>
+        <div class="row"><select id="gSub" style="flex:1 1 150px" aria-label="Subject for these questions"></select>
+          <button class="go" id="genGo" style="flex:1 1 150px">Generate questions</button></div>
+      </div>
+      <label class="ck" id="qsWrap" hidden><input type="checkbox" id="qsUse"> Use my question service</label>
+      <p class="sm mut" id="genMsg" style="margin:0"></p>
+    </div>
+  </div>
+  <div class="card grid" id="genBox" hidden>
+    <div class="row" style="justify-content:space-between"><h3>Check the questions before you keep them</h3>
+      <div class="row"><button class="ghost" id="genAll">Select all</button><button class="go" id="genAdd">Add selected</button></div></div>
+    <p class="sm mut" style="margin:0">Edit anything that reads oddly. Untick what isn't worth revising.</p>
+    <div class="gen" id="genList"></div>
+  </div>
+  <div class="card grid">
+    <div class="row" style="justify-content:space-between"><h3>Your cards <span class="mut sm" id="cardCount"></span></h3>
+      <input id="cardFind" type="search" placeholder="Search cards" style="max-width:280px"></div>
+    <form id="cardForm" class="row">
+      <select id="cSub" style="flex:1 1 140px" aria-label="Subject"></select>
+      <input id="cQ" style="flex:3 1 220px" placeholder="Question" required>
+      <input id="cA" style="flex:3 1 220px" placeholder="Answer">
+      <button class="go">Add card</button>
+    </form>
+    <div class="cl" id="cardList"></div>
+  </div>
+</div></section>
+
+<!-- MISTAKES -->
+<style>
+#errForm{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:10px}
+#errForm .w{grid-column:1/-1}
+.steps{display:flex;gap:4px;margin-top:6px}.steps i{width:28px;height:6px;border-radius:3px;background:var(--bg)}.steps i.on{background:var(--t)}
+.types{display:grid;gap:8px}
+.types div{display:grid;grid-template-columns:9em minmax(0,1fr) 2em;gap:10px;align-items:center;font-size:14px}
+.types i{display:block;height:12px;border-radius:6px;background:var(--bg)}.types b{display:block;height:100%;border-radius:6px;background:var(--r)}
+</style>
+<section id="v-mistakes" class="band" hidden><div class="wrap grid">
+  <div class="grid" style="grid-template-columns:repeat(auto-fit,minmax(min(100%,340px),1fr))">
+    <form id="errForm" class="card">
+      <h2 class="w">Log a dropped mark</h2>
+      <label>Subject<select id="eSub"></select></label>
+      <label>Question source<input id="eSrc" placeholder="2023 QCAA EA P2 Q9" required></label>
+      <label>Mistake type<select id="eType"><option>Concept gap</option><option>Careless algebra</option><option>Misread</option><option>Time</option></select></label>
+      <label>CUF topic bridge<input id="eCuf" placeholder="Trig + Vectors"></label>
+      <label class="w">What to do next time<textarea id="eNote" rows="2" placeholder="Draw the vector diagram before writing any components"></textarea></label>
+      <button class="go w">Log it · retests at 3, 7 and 21 days</button>
+    </form>
+    <div class="card grid" style="align-content:start">
+      <h3>Where marks are going</h3>
+      <div class="types" id="types"></div>
+      <h3>Top CUF bridges</h3>
+      <div id="bridges" class="row"></div>
+    </div>
+  </div>
+  <div class="card grid">
+    <div class="row" style="justify-content:space-between"><h3>Mistake log</h3>
+      <select id="eFilter" style="width:auto" aria-label="Show"><option value="open">Still in retest cycle</option><option value="due">Due now</option><option value="done">Cleared</option><option value="all">All</option></select></div>
+    <div class="q" id="errList"></div>
+  </div>
+</div></section>
+
+<!-- RESOURCES -->
+<style>
+.srch input{font-size:18px;min-height:52px}
+.launch{display:grid;grid-template-columns:repeat(auto-fill,minmax(200px,1fr));gap:10px}
+.launch a{display:block;background:var(--p2);border-radius:12px;padding:12px 14px;text-decoration:none;color:var(--ink)}
+.launch a b{display:block}.launch a span{font-size:13px;color:var(--mut);overflow-wrap:anywhere}
+.res{display:grid;gap:8px}
+.rr{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:10px;align-items:center;background:var(--p2);border-radius:12px;padding:10px 12px}
+#resForm{display:grid;grid-template-columns:repeat(auto-fit,minmax(160px,1fr));gap:10px}
+</style>
+<section id="v-resources" class="band" hidden><div class="wrap grid">
+  <div class="card grid">
+    <h2>Resource search</h2>
+    <div class="srch"><input id="rq" type="search" placeholder="Search a topic, e.g. projectile motion" aria-label="Search"></div>
+    <h3>Your library <span class="mut sm" id="resCount"></span></h3>
+    <div class="res" id="resList"></div>
+    <h3>Search the web</h3>
+    <div class="launch" id="launch"></div>
+  </div>
+  <div class="card grid">
+    <h3>Add to your library</h3>
+    <form id="resForm">
+      <input id="rTitle" placeholder="Title, e.g. 2022 Methods EA Paper 1" required>
+      <input id="rUrl" type="url" placeholder="https:// link (Drive, QCAA, PDF)" required>
+      <select id="rSub" aria-label="Subject"></select>
+      <select id="rType" aria-label="Type"><option>Past paper</option><option>Marking guide (ISMG)</option><option>My notes</option><option>Exemplar</option><option>Video</option><option>Other</option></select>
+      <input id="rTags" placeholder="Tags, comma separated">
+      <button class="go">Add</button>
+    </form>
+    <details><summary class="sm">Paste a JSON list of resources</summary>
+      <p class="sm mut">An array like <code>[{"title":"…","url":"https://…","subject":"Physics","type":"Past paper","tags":["kinematics"]}]</code></p>
+      <textarea id="rJson" rows="4"></textarea><div class="row" style="margin-top:8px"><button id="rJsonGo">Add these</button><span class="sm mut" id="rJsonMsg"></span></div>
+    </details>
+  </div>
+</div></section>
+</main>
+
+<!-- DATA DIALOG -->
+<style>
+dialog{background:var(--p);color:var(--ink);border:1px solid var(--ln);border-radius:18px;max-width:min(640px,94vw);width:100%;padding:0}
+dialog::backdrop{background:#0008}
+dialog .in{padding:22px;display:grid;gap:14px;max-height:86vh;overflow:auto}
+.subs{display:grid;gap:8px}.subs div{display:grid;grid-template-columns:44px minmax(0,1fr) 92px auto;gap:8px;align-items:center}
+.subs input[type=color]{padding:2px;width:44px}
+</style>
+<dialog id="dlg"><div class="in">
+  <div class="row" style="justify-content:space-between"><h2>Subjects &amp; data</h2><button class="ghost" id="dlgClose">Done</button></div>
+  <h3>Your subjects</h3>
+  <div class="subs" id="subs"></div>
+  <form id="subForm" class="row"><input id="newSub" placeholder="Add a subject" style="flex:1" required><button>Add</button></form>
+  <h3>Hours goals</h3>
+  <div class="row"><label style="flex:1 1 120px">Each week, at least<input id="gMin" type="number" min="1"></label><label style="flex:1 1 120px">Each week, aim for<input id="gMax" type="number" min="1"></label></div>
+  <div class="row"><label style="flex:1 1 120px">Each month<input id="gMon" type="number" min="1"></label><label style="flex:1 1 120px">Each year<input id="gYr" type="number" min="1"></label></div>
+  <div class="row"><label style="flex:1 1 150px">Your year starts<input id="gYs" type="date"></label><label style="flex:1 1 150px">Exams start<input id="gEx" type="date"></label></div>
+  <p class="sm mut" style="margin:0">Each subject's weekly target is next to its name above. Blank targets share your weekly aim evenly.</p>
+  <h3>Your service (questions and written reviews)</h3>
+  <p class="sm mut" style="margin:0" id="qsInfo"></p>
+  <input id="qsUrl" type="url" placeholder="https://your-site.vercel.app/api/generate">
+  <h3>Backup</h3>
+  <p class="sm mut" style="margin:0" id="syncInfo"></p>
+  <div class="row"><button id="exDl">Download backup (.json)</button><button class="ghost" id="exCopy">Copy backup</button></div>
+  <textarea id="imTxt" rows="4" placeholder="Paste a backup here to restore it"></textarea>
+  <div class="row"><button id="imGo">Restore from pasted backup</button><span class="sm mut" id="imMsg"></span></div>
+</div></dialog>
+
+<script>
+{
+const $=i=>document.getElementById(i);
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const uid=()=>Math.random().toString(36).slice(2,10)+Date.now().toString(36).slice(-4);
+const pad=n=>String(n).padStart(2,'0');
+const ymd=d=>d.getFullYear()+'-'+pad(d.getMonth()+1)+'-'+pad(d.getDate());
+const parseD=s=>{const[a,b,c]=s.split('-').map(Number);return new Date(a,b-1,c)};
+const today=()=>ymd(new Date());
+const addDays=(s,n)=>{const d=parseD(s);d.setDate(d.getDate()+n);return ymd(d)};
+const daysBetween=(a,b)=>Math.round((parseD(b)-parseD(a))/864e5);
+const mmss=s=>{s=Math.max(0,Math.round(s));return pad(Math.floor(s/60))+':'+pad(s%60)};
+const IN_CLAUDE=!!(window.claude&&window.claude.use);
+const STAGES=['Unseen','Learning','Exam-ready','Mastered'];
+const STC=['var(--r)','var(--a)','var(--t)','var(--b)'];
+const INT=[3,7,21];
+const KEYS=['settings','sessions','syl','errs','ias','res','prog','cards','stats'];
+
+const DEF={settings:{goalMin:18,goalMax:22,qsUrl:'',subjects:[
+ {id:'spec',name:'Specialist Maths',color:'#4fc1c6'},{id:'meth',name:'Maths Methods',color:'#f7e463'},
+ {id:'chem',name:'Chemistry',color:'#ff7a5c'},{id:'phys',name:'Physics',color:'#8fa0ff'},
+ {id:'lit',name:'Literature',color:'#ff9ecb'},{id:'sor',name:'Study of Religion',color:'#c8a2ff'}]},
+ sessions:[],syl:[],errs:[],ias:[],res:[],prog:{},cards:[],stats:{rev:{},good:{}}};
+
+/* topics from the first version's starter list: hidden if never touched */
+const OLD_STARTER=new Set(['Proof by mathematical induction','Vectors in 3D: lines, planes, scalar and vector products','Vector calculus and motion','Complex numbers: polar form, De Moivre, roots','Matrices and systems of equations','Integration techniques: substitution, by parts, partial fractions','Applications of integration: volumes of revolution','Rates of change and differential equations','Logistic growth and slope fields','Statistical inference: sample means and confidence intervals','Differentiation of exponential and log functions','Differentiation of trig functions','Product, quotient and chain rules','Applications: optimisation and rates of change','Anti-differentiation and definite integrals','Area under and between curves','Further applications of integration','Discrete random variables','Bernoulli and binomial distributions','Continuous random variables','Normal distribution','Sample proportions and interval estimates','Chemical equilibrium systems and Le Chatelier','Equilibrium constants and calculations','Acids and bases: pH, Ka, buffers','Titrations and indicators','Redox reactions and electrochemical cells','Electrolysis','Organic functional groups and naming','Organic reactions and pathways','Structure and properties of organic materials','Polymers','Chemical synthesis and green chemistry','Instrumental analysis: IR, mass spec, NMR','Projectile motion','Circular motion and banked curves','Gravitational fields and orbits','Electric fields','Magnetic fields and forces on charges','Electromagnetic induction and Lenz law','Special relativity: time dilation and length contraction','Mass-energy equivalence','Quantum theory: photons and the photoelectric effect','Wave-particle duality and atomic spectra','The Standard Model','Analytical essay: close reading of a set text','Imaginative response and statement of intent','Literary techniques and context','Extended analytical response','Exam response under timed conditions','Unseen text analysis practice','Ethical frameworks across traditions','Religious responses to an ethical issue','Investigation inquiry skills','Religion and the nation-state','Religion and human rights','Source analysis for the exam']);
+
+let S=JSON.parse(JSON.stringify(DEF)),T={};
+try{const raw=localStorage.getItem('steady.v1');if(raw){const o=JSON.parse(raw);KEYS.forEach(k=>{if(o.S&&o.S[k]!=null)S[k]=o.S[k]});T=o.T||{}}}catch(e){}
+S.settings.qsUrl=S.settings.qsUrl||'';S.stats=S.stats||{};S.stats.rev=S.stats.rev||{};S.stats.good=S.stats.good||{};
+
+/* ---------- saving ---------- */
+let db=null,base='',pending={},pushTimer=null;
+const syncEl=$('sync'),CH=90000;
+function saveLocal(){try{localStorage.setItem('steady.v1',JSON.stringify({S,T}))}catch(e){syncEl.textContent='Browser storage is full: download a backup'}}
+function save(k,noRender){T[k]=Date.now();saveLocal();if(db){pending[k]=1;clearTimeout(pushTimer);pushTimer=setTimeout(push,1200);syncEl.textContent='Saving…'}if(!noRender)render()}
+async function pushKey(k){const s=JSON.stringify(S[k]),n=Math.max(1,Math.ceil(s.length/CH));for(let i=0;i<n;i++)await db.doc(base+k+'_p'+i).set({v:s.slice(i*CH,(i+1)*CH)});await db.doc(base+k).set({t:T[k]||Date.now(),n})}
+async function pullKey(k,r){if(r.v!=null)return r.v;let s='';for(let i=0;i<r.n;i++){const p=await db.doc(base+k+'_p'+i).get();if(!p.exists)throw 0;s+=p.data().v}return s}
+async function push(){const ks=Object.keys(pending);pending={};for(const k of ks){try{await pushKey(k)}catch(e){syncEl.textContent='Saved on this device only';return}}syncEl.textContent='Synced to your account'}
+async function connect(){
+  if(!IN_CLAUDE)return;
+  try{
+    const [d,u]=await Promise.all([window.claude.use('db'),window.claude.use('user')]);
+    if(!d||!u)return;
+    const id=await u.id();if(!id)return;
+    db=d;base='data/users/'+id+'/';syncEl.textContent='Syncing…';
+    let changed=false;
+    for(const k of KEYS){
+      const snap=await db.doc(base+k).get();
+      if(snap.exists){const r=snap.data();if(!T[k]||r.t>T[k]){try{S[k]=JSON.parse(await pullKey(k,r));T[k]=r.t;changed=true}catch(e){}}else if(T[k]>r.t)pending[k]=1}
+      else if(!snap.metadata?.fromCache&&T[k])pending[k]=1;
+    }
+    if(changed){S.stats=S.stats||{};S.stats.rev=S.stats.rev||{};S.stats.good=S.stats.good||{};saveLocal();fillSelects();render()}
+    if(Object.keys(pending).length)await push();else syncEl.textContent='Synced to your account';
+  }catch(e){syncEl.textContent='Saved on this device'}
+}
+
+/* ---------- helpers ---------- */
+const subs=()=>S.settings.subjects;
+const sub=id=>subs().find(s=>s.id===id)||{name:'Other',color:'#a9b3dd'};
+function fillSelects(){
+  const o=subs().map(s=>`<option value="${esc(s.id)}">${esc(s.name)}</option>`).join('');
+  ['iaSub','tSub','mSub','aSub','eSub','rSub','gSub','cSub','sqSub'].forEach(i=>{const e=$(i),v=e.value;e.innerHTML=o;if(v&&subs().some(s=>s.id===v))e.value=v});
+  [['fSub','All subjects'],['rvSub','All subjects']].forEach(([i,l])=>{const f=$(i),fv=f.value;f.innerHTML=`<option value="">${l}</option>`+o;f.value=fv});
+  if(typeof fillTopics==='function'&&SYL)fillTopics();
+}
+function weekStart(){const d=new Date();const w=(d.getDay()+6)%7;d.setDate(d.getDate()-w);return ymd(d)}
+const pref=(k,v)=>{try{if(v===undefined)return localStorage.getItem('steady.'+k);localStorage.setItem('steady.'+k,v)}catch(e){}};
+
+/* ---------- dashboard ---------- */
+function rDash(){
+  const ws=weekStart(),wk=S.sessions.filter(s=>s.day>=ws);
+  const mins=wk.reduce((a,s)=>a+s.min,0),hrs=mins/60,{goalMin:g1,goalMax:g2}=S.settings;
+  const C=2*Math.PI*84,frac=Math.min(1,hrs/g2),tick=g1/g2*2*Math.PI-Math.PI/2;
+  $('ring').innerHTML=`<circle cx="100" cy="100" r="84" fill="none" stroke="var(--p2)" stroke-width="18"/>
+  <circle cx="100" cy="100" r="84" fill="none" stroke="${hrs>=g1?'var(--t)':'var(--a)'}" stroke-width="18" stroke-linecap="round" stroke-dasharray="${frac*C} ${C}" transform="rotate(-90 100 100)"/>
+  <line x1="${100+72*Math.cos(tick)}" y1="${100+72*Math.sin(tick)}" x2="${100+96*Math.cos(tick)}" y2="${100+96*Math.sin(tick)}" stroke="var(--ink)" stroke-width="3"/>
+  <text x="100" y="98" text-anchor="middle" fill="var(--ink)" font-family="Red Hat Display" font-weight="800" font-size="46">${hrs.toFixed(1)}</text>
+  <text x="100" y="124" text-anchor="middle" fill="var(--mut)" font-size="14">of ${g1}–${g2} hrs</text>`;
+  const dayN=(new Date().getDay()+6)%7+1,left=Math.max(0,g1-hrs);
+  $('wkSub').textContent=hrs>=g2?`Goal hit with ${Math.round(mins-g2*60)} spare minutes. Protect your sleep.`:hrs>=g1?`Minimum reached. ${(g2-hrs).toFixed(1)} hrs to your full target.`:`Day ${dayN} of 7 · ${left.toFixed(1)} hrs to your minimum, about ${(left/Math.max(1,8-dayN)).toFixed(1)} hrs a day.`;
+  const by={};wk.forEach(s=>by[s.sub]=(by[s.sub]||0)+s.min);
+  const mx=Math.max(60,...Object.values(by));
+  $('bal').innerHTML=subs().map(s=>`<div><span>${esc(s.name)}</span><i><b style="width:${(by[s.id]||0)/mx*100}%;background:${esc(s.color)}"></b></i><span class="mut">${((by[s.id]||0)/60).toFixed(1)} h</span></div>`).join('');
+  $('dRecall').textContent=dueCards('').length;try{$('dCoach').textContent=coach().head}catch(e){}
+  const due=S.errs.filter(e=>!e.done&&e.due<=today()).sort((a,b)=>a.due<b.due?-1:1);
+  $('queue').innerHTML=due.length?due.map(qRow).join(''):`<div class="empty">Nothing due today. Every mistake you log comes back here 3, 7 and 21 days later until you get it right without help.</div>`;
+  const ia=S.ias.filter(i=>i.date>=today()).sort((a,b)=>a.date<b.date?-1:1);
+  $('ias').innerHTML=ia.length?ia.map(i=>{const n=daysBetween(today(),i.date);return`<div class="ia ${n<=7?'hot':n<=21?'warm':''}"><span class="tag" style="justify-self:start">${esc(sub(i.sub).name)} · ${esc(i.kind)}</span><span class="n">${n===0?'Today':n+(n===1?' day':' days')}</span><span>${esc(i.name)}</span><span class="sm mut">${parseD(i.date).toLocaleDateString('en-AU',{weekday:'short',day:'numeric',month:'short'})}</span><button class="x" data-delia="${esc(i.id)}" style="justify-self:start">Remove</button></div>`}).join(''):`<div class="empty">Add your draft and final due dates below and they'll count down here, red inside a week.</div>`;
+}
+function qRow(e){return`<div class="qi"><div><b>${esc(e.src)}</b><div class="sm mut">${esc(sub(e.sub).name)} · ${esc(e.type)}${e.cuf?' · '+esc(e.cuf):''}</div>${e.note?`<div class="sm">${esc(e.note)}</div>`:''}<div class="steps">${INT.map((d,i)=>`<i class="${i<e.lvl?'on':''}" title="Day ${d}"></i>`).join('')}</div></div>
+<div class="row" style="gap:6px"><button class="go" data-pass="${esc(e.id)}">Got it</button><button data-miss="${esc(e.id)}">Missed</button></div></div>`}
+
+/* ---------- timer ---------- */
+let tm={len:50,start:null,left:null},pc={start:null,secs:1800};
+try{const t=JSON.parse(localStorage.getItem('steady.tm')||'null');if(t)tm=t}catch(e){}
+const saveTm=()=>{try{localStorage.setItem('steady.tm',JSON.stringify(tm))}catch(e){}};
+const tLeft=()=>tm.start?tm.len*60-(Date.now()-tm.start)/1000:(tm.left??tm.len*60);
+function chime(){try{const a=new (window.AudioContext||window.webkitAudioContext)();[0,.25,.5].forEach((t,i)=>{const o=a.createOscillator(),g=a.createGain();o.frequency.value=[660,880,990][i];g.gain.setValueAtTime(.2,a.currentTime+t);g.gain.exponentialRampToValueAtTime(.001,a.currentTime+t+.4);o.connect(g).connect(a.destination);o.start(a.currentTime+t);o.stop(a.currentTime+t+.45)})}catch(e){}}
+function logSession(min){if(min<1)return;const id=uid();S.sessions.unshift({id,sub:$('tSub').value,task:$('tTask').value,min,day:today(),at:Date.now()});save('sessions');openRate(id)}
+
+let rateId=null,rateQ=0;
+const QL=['','Distracted','Patchy','OK','Focused','Deep focus'];
+function openRate(id){const s=S.sessions.find(x=>x.id===id);if(!s)return;rateId=id;rateQ=s.q||0;
+  $('rateWhat').textContent=`${sub(s.sub).name} · ${s.task||'Study'} · ${s.min} min`;
+  const ts=[...new Set(sylRows().filter(r=>r.sub===s.sub).map(r=>`Unit ${r.unit} · ${r.topic}`))];
+  $('rateTopic').innerHTML='<option value="">Topic (optional)</option>'+ts.map(t=>`<option>${esc(t)}</option>`).join('');$('rateTopic').value=s.topic||'';
+  $('rateNote').value=s.note||'';markRate();$('rate').hidden=false}
+function markRate(){document.querySelectorAll('#rateQ button').forEach(b=>b.setAttribute('aria-pressed',+b.dataset.rq===rateQ))}
+function tick(){
+  const l=tLeft();$('tClock').textContent=mmss(l);$('tProg').style.width=(1-l/(tm.len*60))*100+'%';
+  $('tStart').textContent=tm.start?'Running':tm.left!=null?'Resume':'Start';
+  document.querySelectorAll('#lenSeg button').forEach(b=>b.setAttribute('aria-pressed',+b.dataset.l===tm.len));
+  if(tm.start&&l<=0){const m=tm.len;tm={len:tm.len,start:null,left:null};saveTm();logSession(m);chime();$('tNote').textContent=`Logged ${m} minutes. Take 10 off the screen.`}
+  const tot=pc.secs;let pl=tot;
+  if(pc.start){pl=tot-(Date.now()-pc.start)/1000;const rate=+$('pRate').value||1.5,done=(tot-pl)/60/rate,m=+$('pMarks').value||0;
+    $('paceAt').textContent=pl<=0?'Pens down.':`You should be finishing mark ${Math.min(m,Math.ceil(done))} of ${m}.`;
+    if(pl<=0&&!pc.ended){pc.ended=1;chime()}}
+  $('pClock').textContent=mmss(pl);$('pProg').style.width=(1-Math.max(0,pl)/tot)*100+'%';
+  document.title=tm.start?mmss(l)+' · Steady':'Steady';
+}
+function setPace(){if(pc.start)return;pc.secs=Math.round((+$('pMarks').value||0)*(+$('pRate').value||1.5)*60);tick()}
+function rTimer(){
+  $('sessLog').innerHTML=S.sessions.slice(0,40).map(s=>`<div><span><b>${esc(sub(s.sub).name)}</b> · ${esc(s.task||'Study')} <span class="mut">· ${parseD(s.day).toLocaleDateString('en-AU',{day:'numeric',month:'short'})}${s.note?' · '+esc(s.note.length>60?s.note.slice(0,60)+'…':s.note):''}</span></span><span>${s.min} min · <button class="x" data-rate="${esc(s.id)}" style="padding:0 4px;color:${s.q?'var(--t)':'var(--a)'}">${s.q?'Focus '+s.q+'/5':'Rate'}</button></span><button class="x" data-dels="${esc(s.id)}" aria-label="Delete session">Remove</button></div>`).join('')||'<div class="empty">Your blocks will appear here.</div>';
+}
+
+/* ---------- syllabus ---------- */
+let SYL=[],sylState='loading';
+fetch('syllabus.json').then(r=>{if(!r.ok)throw 0;return r.json()}).then(a=>{SYL=a;sylState='ok';fillTopics();render()}).catch(()=>{sylState='err';render()});
+function sylRows(){
+  const have=new Set(subs().map(s=>s.id));
+  const off=SYL.filter(r=>have.has(r.s)).map(r=>{const p=S.prog[r.id]||{};return{id:r.id,off:1,sub:r.s,unit:r.u,topic:r.t,dp:r.d,stage:p.stage|0,b:!!p.b,t:!!p.t}});
+  const own=S.syl.filter(r=>!(OLD_STARTER.has(r.topic)&&!r.stage&&!r.b&&!r.t)).map(r=>({id:r.id,off:0,sub:r.sub,unit:+r.unit,topic:'My own dot points',dp:r.topic,stage:r.stage|0,b:!!r.b,t:!!r.t}));
+  const order=s=>subs().findIndex(x=>x.id===s);
+  const all=off.concat(own);
+  return all.map((r,i)=>[r,i]).sort((a,b)=>order(a[0].sub)-order(b[0].sub)||a[0].unit-b[0].unit||(a[0].off===b[0].off?a[1]-b[1]:b[0].off-a[0].off)).map(x=>x[0]);
+}
+function setP(id,f,v){const own=S.syl.find(x=>x.id===id),ts=f==='stage'?{ts:Date.now()}:{};if(own){Object.assign(own,{[f]:v},ts);save('syl')}else{S.prog[id]={...(S.prog[id]||{}),[f]:v,...ts};save('prog')}}
+const ICO_FIND='<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4"><circle cx="10.5" cy="10.5" r="6.5"/><path d="M15.5 15.5 21 21"/></svg>';
+const ICO_CARD='<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><rect x="3" y="6" width="15" height="12" rx="2"/><path d="M7 3h12a2 2 0 0 1 2 2v10M8 11h6M8 14h4"/></svg>';
+function rSyl(){
+  const fs=$('fSub').value,fu=$('fUnit').value,fst=$('fStage').value,ft=$('fText').value.toLowerCase().trim();
+  if(sylState==='loading'){$('syl').innerHTML='<div class="empty">Loading the syllabus…</div>';return}
+  const rows=sylRows(),all=rows.filter(r=>!fs||r.sub===fs);
+  const cnt=[0,0,0,0];all.forEach(r=>cnt[r.stage]++);
+  $('sylMix').innerHTML=all.length?cnt.map((c,i)=>c?`<b style="width:${c/all.length*100}%;background:${STC[i]}" title="${STAGES[i]}: ${c}"></b>`:'').join(''):'';
+  $('sylKey').innerHTML=STAGES.map((s,i)=>`<span><span style="display:inline-block;width:10px;height:10px;border-radius:5px;background:${STC[i]}"></span> ${s} ${cnt[i]}</span>`).join('');
+  $('sylCount').textContent=`${cnt[3]+cnt[2]} of ${all.length} exam-ready or better`;
+  const vis=all.filter(r=>(!fu||r.unit==fu)&&(fst===''||r.stage==fst)&&(!ft||(r.dp+' '+r.topic).toLowerCase().includes(ft)));
+  const tot={};all.forEach(r=>{const k=r.sub+'|'+r.unit+'|'+r.topic;tot[k]=tot[k]||[0,0];tot[k][0]++;if(r.stage>=2)tot[k][1]++});
+  let last='',h='';
+  for(const r of vis){
+    const k=r.sub+'|'+r.unit+'|'+r.topic;
+    if(k!==last){last=k;h+=`<h3 class="th">${fs?'':esc(sub(r.sub).name)+' · '}Unit ${r.unit} · ${esc(r.topic)}<span>${tot[k][1]} of ${tot[k][0]} exam-ready <button class="x" data-prac="${esc(k)}" style="color:var(--t);font-size:14px">Practise this topic</button></span></h3>`}
+    h+=`<div class="sr"><div>${esc(r.dp)}</div>
+  <div class="st">${STAGES.map((s,i)=>`<button class="s${i}" data-st="${esc(r.id)}" data-v="${i}" aria-pressed="${r.stage===i}">${s}</button>`).join('')}</div>
+  <div style="display:grid;gap:2px"><label class="ck"><input type="checkbox" data-ck="b" data-id="${esc(r.id)}" ${r.b?'checked':''}>Textbook basics</label><label class="ck"><input type="checkbox" data-ck="t" data-id="${esc(r.id)}" ${r.t?'checked':''}>Timed past exam Qs</label></div>
+  <div class="row" style="gap:2px;flex-wrap:nowrap"><button class="ico x" data-find="${esc(r.id)}" aria-label="Find resources" title="Find resources">${ICO_FIND}</button><button class="ico x" data-tocard="${esc(r.id)}" aria-label="Add to active recall" title="Add to active recall">${ICO_CARD}</button>${r.off?'':`<button class="x" data-delsyl="${esc(r.id)}" aria-label="Delete dot point">×</button>`}</div></div>`;
+  }
+  $('syl').innerHTML=(sylState==='err'?'<div class="empty">The built-in syllabus couldn\'t load, so only your own dot points show. Reload to try again.</div>':'')+(h||'<div class="empty">No dot points match these filters.</div>');
+}
+const findRow=id=>sylRows().find(r=>r.id===id);
+
+/* ---------- active recall (SM-2 style) ---------- */
+const DAY=864e5;
+const dueCards=f=>S.cards.filter(c=>(!f||c.sub===f)&&c.due<=today());
+function nextIvl(c,g){
+  if(g===0)return 0;
+  const ef=c.ef||2.5,iv=c.ivl||0,r=c.reps||0;
+  if(g===1)return Math.max(1,Math.round(iv*1.2)||1);
+  if(g===2)return r===0?1:r===1?3:Math.round(iv*ef);
+  return r===0?4:Math.round(Math.max(iv,1)*ef*1.3);
+}
+const ivlLabel=d=>d===0?'now':d===1?'1 day':d<31?d+' days':d<365?Math.round(d/30)+' mo':(d/365).toFixed(1)+' yr';
+function grade(c,g){
+  const d=nextIvl(c,g);c.ef=Math.max(1.3,(c.ef||2.5)+[-.2,-.15,0,.15][g]);
+  if(g===0){c.reps=0;c.lapses=(c.lapses||0)+1;c.ivl=0;c.due=today()}else{c.reps=(c.reps||0)+1;c.ivl=d;c.due=addDays(today(),d)}
+  c.seen=Date.now();
+}
+let rv={q:[],cur:null,shown:false,done:0};
+function rRecall(){
+  const f=$('rvSub').value,due=dueCards(f);
+  $('rvDue').textContent=due.length;$('rvDueTxt').textContent=due.length===1?'card due now':'cards due now';
+  $('rvStart').disabled=!due.length;
+  if(!due.length&&!S.cards.length)$('rvDueTxt').textContent='cards yet. Upload notes or add cards below.';
+  else if(!due.length){const nx=S.cards.filter(c=>!f||c.sub===f).map(c=>c.due).sort()[0];$('rvDueTxt').textContent=nx?`all caught up · next card ${daysBetween(today(),nx)===1?'tomorrow':'in '+daysBetween(today(),nx)+' days'}`:'cards due now'}
+  $('rvIdle').hidden=!!rv.cur;$('rvCard').hidden=!rv.cur;
+  if(rv.cur)showCard();
+  rCards();
+  $('qsWrap').hidden=!S.settings.qsUrl;
+}
+function showCard(){
+  const c=rv.cur;$('rvMeta').textContent=sub(c.sub).name+(c.src?' · '+c.src:'');$('rvLeft').textContent=`${rv.q.length+1} left`;
+  $('rvQ').textContent=c.q;$('rvA').textContent=c.a||'No answer stored. Check against your notes, then grade yourself.';
+  $('rvA').hidden=!rv.shown;$('rvGrades').hidden=!rv.shown;$('rvShow').hidden=rv.shown;
+  [0,1,2,3].forEach(g=>$('gl'+g).textContent=ivlLabel(nextIvl(c,g)));
+}
+function startReview(){const f=$('rvSub').value;rv={q:dueCards(f).sort((a,b)=>a.due<b.due?-1:1),cur:null,shown:false,done:0};rv.cur=rv.q.shift()||null;$('rvMine').value='';rRecall()}
+function reveal(){if(!rv.cur||rv.shown)return;rv.shown=true;showCard()}
+function gradeCur(g){const c=rv.cur;if(!c||!rv.shown)return;grade(c,g);const td=today();S.stats.rev[td]=(S.stats.rev[td]||0)+1;if(g>=1)S.stats.good[td]=(S.stats.good[td]||0)+1;c.revs=(c.revs||0)+1;save('stats',true);if(g===0)rv.q.push(c);rv.done++;rv.cur=rv.q.shift()||null;rv.shown=false;$('rvMine').value='';save('cards',true);if(!rv.cur){$('genMsg').textContent='';}rRecall();if(!rv.cur)$('rvDueTxt').textContent=`Session done: ${rv.done} reviews. `+$('rvDueTxt').textContent}
+function rCards(){
+  const q=$('cardFind').value.toLowerCase().trim();
+  const L=S.cards.filter(c=>!q||(c.q+' '+c.a).toLowerCase().includes(q));
+  $('cardCount').textContent=`${S.cards.length} total`;
+  $('cardList').innerHTML=L.slice(0,150).map(c=>`<div class="qi"><div><b>${esc(c.q)}</b><div class="sm mut">${esc(sub(c.sub).name)} · ${c.due<=today()?'due now':'next '+esc(parseD(c.due).toLocaleDateString('en-AU',{day:'numeric',month:'short'}))}${c.a?' · '+esc(c.a.length>90?c.a.slice(0,90)+'…':c.a):''}</div></div><button class="x" data-delc="${esc(c.id)}">Remove</button></div>`).join('')+(L.length>150?`<div class="sm mut">Showing 150 of ${L.length}. Search to narrow.</div>`:'')||'<div class="empty">No cards yet.</div>';
+}
+function addCard(sub_,q,a,src){S.cards.push({id:uid(),sub:sub_,q:q.trim(),a:(a||'').trim(),src:src||'',due:today(),ivl:0,reps:0,ef:2.5,lapses:0,at:Date.now()})}
+
+/* ---------- document reading ---------- */
+const libs={};
+function loadScript(src){return libs[src]||(libs[src]=new Promise((ok,no)=>{const s=document.createElement('script');s.src=src;s.onload=ok;s.onerror=()=>{delete libs[src];no(new Error('load'))};document.head.appendChild(s)}))}
+async function readPdf(buf){
+  await loadScript('https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js');
+  await loadScript('https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js');
+  const pdf=await window.pdfjsLib.getDocument({data:buf}).promise;let out='';
+  for(let p=1;p<=pdf.numPages;p++){const pg=await pdf.getPage(p),tc=await pg.getTextContent();let lastY=null,line='';
+    for(const it of tc.items){const y=it.transform[5];if(lastY!==null&&Math.abs(y-lastY)>2){out+=line+'\n';line=''}line+=it.str;if(it.hasEOL){out+=line+'\n';line='';lastY=null}else lastY=y}
+    out+=line+'\n\n';$('genMsg').textContent=`Reading page ${p} of ${pdf.numPages}…`}
+  return out;
+}
+async function readDocx(buf){await loadScript('https://cdnjs.cloudflare.com/ajax/libs/mammoth/1.6.0/mammoth.browser.min.js');const r=await window.mammoth.extractRawText({arrayBuffer:buf});return r.value}
+async function readFile(f){
+  const n=f.name.toLowerCase();
+  if(n.endsWith('.pdf')||f.type==='application/pdf')return readPdf(await f.arrayBuffer());
+  if(n.endsWith('.docx'))return readDocx(await f.arrayBuffer());
+  return f.text();
+}
+
+/* ---------- question generator (rule-based, runs on device) ---------- */
+const STOP=new Set('a an the and or but if then than that this these those there their they them it its is are was were be been being of to in on at by for with from as into onto about over under after before between through during without within also can could may might must shall should will would do does did done has have had having not no nor so such very more most less least many much some any each every other another same which who whom whose what when where why how all both either neither one two three first second new used use using uses called known example examples include includes including e.g i.e etc per via however therefore thus hence while whereas because since although though often usually generally important note notes'.split(' '));
+const PRON=/^(it|this|that|these|those|they|there|he|she|we|you|i|which|what|one|each|all|some|most|many|such|here|its|our|their|his|her)\b/i;
+const BUL=/^\s*(?:[-–•*▪●◦·]|\(?\d{1,2}[.)]|\(?[a-z][.)])\s+/;
+function sentences(t){return t.replace(/\s+/g,' ').split(/(?<=[.!?])\s+(?=[A-Z(“"'])/).map(s=>s.trim()).filter(Boolean)}
+function clean(s){return s.replace(/\s+/g,' ').replace(/^[\s\-–•*]+/,'').trim()}
+function trimEnd(s){return s.replace(/[\s.;:,]+$/,'')}
+function lowerFirst(s){return /^(?:[A-Z][a-z]|A\s)/.test(s)?s[0].toLowerCase()+s.slice(1):s}
+function generate(text,max){
+  text=text.replace(/\r/g,'').replace(/-\n(?=[a-z])/g,'').replace(/\u00ad/g,'');
+  const lines=text.split('\n').map(l=>l.replace(/\s+$/,''));
+  const out=[],seen=new Set();
+  const add=(type,q,a,score)=>{q=clean(q);a=clean(a);if(q.length<8||a.length<1||a.length>400)return;const k=(q+a).toLowerCase().replace(/\W+/g,'').slice(0,80);if(seen.has(k))return;seen.add(k);out.push({type,q,a,score})};
+  /* lists: heading line ending with ":" followed by bullets */
+  const prose=[];
+  for(let i=0;i<lines.length;i++){
+    const l=lines[i].trim();if(!l){prose.push('');continue}
+    if(/:$/.test(l)&&l.split(' ').length<=14){const items=[];let j=i+1;while(j<lines.length&&BUL.test(lines[j])){items.push(clean(lines[j].replace(BUL,'')));j++}
+      if(items.length>=2&&items.length<=10){add('List',`${trimEnd(l)}: list all ${items.length}.`,items.join('\n'),3);i=j-1;continue}}
+    /* formula line */
+    const fm=l.match(/^(.{0,60}?)[:\-–]\s*([A-Za-zΔαβγλμρσθωΦ][\w²³⁻ₐ₀-₉()\/\s^·×*+\-]{0,25}=\s*[^=]{1,50})$/);
+    if(fm&&/[A-Za-z]/.test(fm[1])&&fm[1].split(' ').length<=8){add('Formula',`State the equation for ${trimEnd(lowerFirst(fm[1]))}.`,fm[2],3);continue}
+    /* glossary "Term: definition" or "Term – definition" */
+    const gm=l.replace(BUL,'').match(/^([A-Z][\w'’()\- ]{1,48}?)\s*(?::|\s[–—-]\s)\s*(.{12,})$/);
+    if(gm&&gm[1].trim().split(/\s+/).length<=6&&!PRON.test(gm[1])){add('Definition',`Define ${gm[1].trim()}.`,trimEnd(gm[2])+'.',2.8);continue}
+    if(!BUL.test(lines[i])&&!/[.!?:;,]$/.test(l)&&l.split(/\s+/).length<=7&&!/=/.test(l)){prose.push('');continue}
+    if(BUL.test(lines[i]))prose.push(clean(lines[i].replace(BUL,''))+(/[.!?]$/.test(l)?'':'.'));else prose.push(l);
+  }
+  const plist=prose.join('\n').split(/\n{2,}/).map(p=>p.replace(/\n/g,' ').trim()).filter(Boolean),paras=plist.join(' ');
+  const sents=plist.flatMap(sentences).filter(s=>{const w=s.split(' ').length;return w>=6&&w<=48});
+  /* word frequencies for picking key terms */
+  const freq={};(paras.toLowerCase().match(/[a-zα-ω][a-zα-ω'’\-]{3,}/g)||[]).forEach(w=>{if(!STOP.has(w))freq[w]=(freq[w]||0)+1});
+  const cloze=[];
+  for(const s of sents){
+    let m,art='';
+    if((m=s.match(/^(.{4,90}?)\s+(?:is|are)\s+(?:known as|called|termed|referred to as)\s+(.{2,60}?)[.]$/i))&&!PRON.test(m[1])){add('Term',`What is the term for ${trimEnd(lowerFirst(m[1]))}?`,trimEnd(m[2]),2.6);continue}
+    if((m=s.match(/^(?:(?:An?|The)\s+)?(.{3,60}?)\s+(states|says|shows|predicts|explains) that\s+(.{10,})$/i))&&!PRON.test(m[1])&&m[1].split(' ').length<=7){add('Principle',`What does ${/^[A-Z]{2}/.test(m[1])||/[A-Z]/.test(m[1].slice(1))?m[1]:lowerFirst(m[1])} ${m[2].toLowerCase().replace(/s$/,'')}?`,trimEnd(m[3])+'.',2.7);continue}
+    if((m=s.match(/^(?:(?:An?|The)\s+)?([A-Za-z][\w'’()\- ]{1,55}?)\s+(is defined as|refers to|is|are|means|describes)\s+(.{12,})$/))&&(art=(s.match(/^(An?)\s/)||[,''])[1].toLowerCase(),1)&&!PRON.test(m[1])&&!/^(?:not\b|\w+ed\b|\w+en\b|made|found|given|shown|used|done|known|also)/i.test(m[3])&&m[1].split(' ').length<=6&&!/\b(not|also|then|often|used)$/i.test(m[1])){
+      const v=m[2].toLowerCase();add('Definition',v==='are'?`What are ${lowerFirst(m[1])}?`:v==='is'||v==='is defined as'?`What is ${art?art+' ':''}${/^[A-Z]{2}/.test(m[1])?m[1]:lowerFirst(m[1])}?`:`What does ${lowerFirst(m[1])} ${v==='means'?'mean':v.replace(/s$/,'')}?`,trimEnd(m[3])+'.',2.5);continue}
+    if((m=s.match(/^(.{20,}?)\s+(?:because|since|due to|as a result of)\s+(.{8,})$/i))&&!PRON.test(m[1])){add('Explain',`Explain why ${trimEnd(lowerFirst(m[1]))}.`,trimEnd(m[2])+'.',2.2);continue}
+    if((m=s.match(/^(.{15,}?),?\s+(?:which (?:causes|means|leads to|results in)|leading to|resulting in|therefore|so)\s+(.{8,})$/i))){add('Cause and effect',`What is the result of ${trimEnd(lowerFirst(m[1]))}?`,trimEnd(m[2])+'.',2);continue}
+    cloze.push(s);
+  }
+  const usedA={};
+  for(const s of cloze){
+    const toks=s.split(' ');let best=-1,bi=-1,bl=1;
+    toks.forEach((tk,i)=>{const w=tk.replace(/^[("'“]+|[)"'”.,;:!?]+$/g,''),lw=w.toLowerCase();if(w.length<4||STOP.has(lw))return;
+      let sc=Math.log(1+(freq[lw]||0))-(usedA[lw]||0)*1.5+(w.length>=8?.6:0)+(/\d/.test(w)?.7:0)+(/-/.test(w)?.2:0)+(i>0&&/^[A-Z]/.test(w)?.8:0);
+      let len=1;if(i>0&&/^[A-Z]/.test(w)&&toks[i+1]&&/^[A-Z]/.test(toks[i+1])){len=2;sc+=.5}
+      if(sc>best){best=sc;bi=i;bl=len}});
+    if(bi<0||best<1.2)continue;
+    const ans=toks.slice(bi,bi+bl).join(' ').replace(/^[("'“]+|[)"'”.,;:!?]+$/g,'');
+    const q=toks.map((t,i)=>i===bi?t.replace(ans,'_____'):i>bi&&i<bi+bl?'':t).filter(Boolean).join(' ');
+    usedA[ans.toLowerCase()]=(usedA[ans.toLowerCase()]||0)+1;add('Fill the gap',q,ans,1+best/3);
+  }
+  out.sort((a,b)=>b.score-a.score);
+  const fills=out.filter(o=>o.type==='Fill the gap'),rest=out.filter(o=>o.type!=='Fill the gap');
+  const keep=rest.slice(0,max).concat(fills.slice(0,Math.max(Math.ceil(max*.4),max-rest.length)));
+  return keep.slice(0,max);
+}
+async function serviceGen(text,subject){
+  const r=await fetch(S.settings.qsUrl,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({text:text.slice(0,24000),subject,count:20})});
+  if(!r.ok)throw new Error('status '+r.status);
+  const j=await r.json();return (j.questions||[]).filter(x=>x&&x.q).map(x=>({type:'Question service',q:String(x.q),a:String(x.a||'')}));
+}
+/* ---------- questions from syllabus dot points (rule-based, runs on device) ---------- */
+const RI=(a,b)=>a+Math.floor(Math.random()*(b-a+1)),PK=a=>a[RI(0,a.length-1)];
+const gcd=(a,b)=>{a=Math.abs(a);b=Math.abs(b);while(b)[a,b]=[b,a%b];return a||1};
+const sf=(x,n=3)=>{if(!isFinite(x))return String(x);const a=Math.abs(x);return a!==0&&(a>=1e5||a<1e-3)?x.toExponential(n-1).replace('e+','e').replace(/e(-?\d+)/,' × 10^$1'):String(Number(x.toPrecision(n)))};
+const dp2=x=>String(Math.round(x*100)/100),dp4=x=>(Math.round(x*1e4)/1e4).toFixed(4);
+const NC=(n,r)=>{let c=1;for(let i=1;i<=r;i++)c=c*(n-r+i)/i;return Math.round(c)};
+const NP=(n,r)=>{let c=1;for(let i=0;i<r;i++)c*=n-i;return c};
+const SUP={'0':'⁰','1':'¹','2':'²','3':'³','4':'⁴','5':'⁵','6':'⁶','7':'⁷','8':'⁸','9':'⁹','-':'⁻'};
+const sup=n=>String(n).split('').map(c=>SUP[c]||c).join('');
+function poly(c,v='x'){/* coefficients highest power first */
+  const d=c.length-1;let s='';c.forEach((a,i)=>{const p=d-i;if(!a)return;const neg=a<0,m=Math.abs(a);
+    const body=(p===0?String(m):(m===1?'':m)+v+(p>1?sup(p):''));s+=s?(neg?' − ':' + ')+body:(neg?'−':'')+body});return s||'0'}
+const sg=n=>n<0?'− '+Math.abs(n):'+ '+n;
+const frac=(n,d)=>{if(d<0){n=-n;d=-d}const g=gcd(n,d);n/=g;d/=g;return d===1?String(n):`${n}/${d}`};
+const piF=(n,d)=>{if(d<0){n=-n;d=-d}const g=gcd(n,d);n/=g;d/=g;const m=Math.abs(n),t=(n<0?'−':'')+(m===1?'π':m+'π');return d===1?t:t+'/'+d};
+const vec=u=>{let s='';['i','j','k'].slice(0,u.length).forEach((e,i)=>{const a=u[i];if(!a)return;const m=Math.abs(a),b=(m===1?'':m)+e;s+=s?(a<0?' − ':' + ')+b:(a<0?'−':'')+b});return s||'0'};
+const tup=u=>'('+u.map(x=>x<0?'−'+(-x):x).join(', ')+')';
+const erf=x=>{const s=x<0?-1:1;x=Math.abs(x);const t=1/(1+.3275911*x);return s*(1-(((((1.061405429*t-1.453152027)*t)+1.421413741)*t-.284496736)*t+.254829592)*t*Math.exp(-x*x))};
+const Phi=z=>.5*(1+erf(z/Math.SQRT2));
+const TRIG=[[1,6],[1,4],[1,3],[2,3],[3,4],[5,6],[7,6],[5,4],[4,3],[5,3],[7,4],[11,6]];
+const REF={6:['1/2','√3/2','1/√3'],4:['√2/2','√2/2','1'],3:['√3/2','1/2','√3']};
+function exactTrig(f,n,d){const v=[Math.sin,Math.cos,Math.tan][f](n*Math.PI/d),r=REF[d][f];return(v<0?'−':'')+r}
+const g9=9.8;
+
+const CALC=[
+ /* ---- Maths Methods & Specialist ---- */
+ {s:'meth spec',re:/simplify square roots|surd/i,f:()=>{const a=RI(2,9),b=PK([2,3,5,6,7]);return{q:`Simplify √${a*a*b}.`,a:`√${a*a*b} = √${a*a} × √${b} = ${a}√${b}`}}},
+ {s:'meth spec',re:/rationalise/i,f:()=>{const a=RI(1,9),b=PK([2,3,5,7]),g=gcd(a,b);return{q:`Rationalise the denominator: ${a}/√${b}`,a:`Multiply top and bottom by √${b}: ${a}√${b}/${b}${g>1?` = ${a/g===1?'':a/g}√${b}${b/g===1?'':'/'+b/g}`:''}`}}},
+ {s:'meth spec',re:/discriminant/i,f:()=>{const a=RI(1,4),b=RI(-9,9),c=RI(-9,9),D=b*b-4*a*c;return{q:`How many real solutions does ${poly([a,b,c])} = 0 have? Use the discriminant.`,a:`Δ = b² − 4ac = (${b})² − 4(${a})(${c}) = ${D}, so ${D>0?'two real solutions':D===0?'one real solution':'no real solutions'}.`}}},
+ {s:'meth spec',re:/solve quadratics/i,f:()=>{const p=RI(-7,7),q=RI(-7,7);return{q:`Solve ${poly([1,-(p+q),p*q])} = 0.`,a:`(x ${sg(-p)})(x ${sg(-q)}) = 0, so x = ${p===q?p:p+' or x = '+q}.`.replace(/x \+ 0/g,'x')}}},
+ {s:'meth spec',re:/turning points|vertex/i,f:()=>{const a=PK([1,2,-1,3,-2]),h=RI(-5,5),k=RI(-9,9);return{q:`Find the turning point of y = ${poly([a,-2*a*h,a*h*h+k])}.`,a:`Complete the square: y = ${a===1?'':a===-1?'−':a}(x ${sg(-h)})² ${sg(k)}. Turning point (${h}, ${k}), a ${a>0?'minimum':'maximum'}.`.replace(/\(x \+ 0\)/,'x').replace(/ \+ 0\./,'.')}}},
+ {s:'meth spec',re:/^combinations|C\(n, r\)/i,f:()=>{const n=RI(6,12),r=RI(2,4);return{q:`Evaluate ⁿCᵣ for n = ${n}, r = ${r}: how many ways can ${r} items be chosen from ${n}?`,a:`${n}C${r} = ${n}!/(${r}!${n-r}!) = ${NC(n,r)}`}}},
+ {s:'meth',re:/binomial theorem|expand binomials/i,f:()=>{const a=RI(1,3),b=RI(1,4)*PK([1,-1]),n=RI(4,6),k=RI(1,n-1),co=NC(n,k)*a**k*b**(n-k);return{q:`Find the coefficient of x${sup(k)} in (${a===1?'':a}x ${b<0?'−':'+'} ${Math.abs(b)})${sup(n)}.`,a:`ⁿCₖ aᵏ bⁿ⁻ᵏ = ${NC(n,k)} × ${a}${sup(k)} × (${b})${sup(n-k)} = ${co}`}}},
+ {s:'meth spec',re:/radian measure/i,f:()=>{const d=PK([30,45,60,120,135,150,210,225,240,300,315,330]),g=gcd(d,180);return Math.random()<.5?{q:`Convert ${d}° to radians (exact).`,a:`${d} × π/180 = ${piF(d/g,180/g)}`}:{q:`Convert ${piF(d/g,180/g)} to degrees.`,a:`${piF(d/g,180/g)} × 180/π = ${d}°`}}},
+ {s:'meth spec',re:/arc length/i,f:()=>{const r=RI(3,12),t=RI(5,25)/10;return{q:`A sector has radius ${r} cm and angle ${t} radians. Find its arc length and area.`,a:`l = rθ = ${sf(r*t)} cm; A = ½r²θ = ${sf(r*r*t/2)} cm²`}}},
+ {s:'meth spec',re:/exact values/i,f:()=>{const [n,d]=PK(TRIG),f=RI(0,1);return{q:`Find the exact value of ${['sin','cos'][f]}(${piF(n,d)}).`,a:`Reference angle ${piF(1,d)}; sign from the quadrant: ${exactTrig(f,n,d)}`}}},
+ {s:'meth',re:/logarithms as indices|log laws/i,f:()=>{if(Math.random()<.5){const b=PK([2,3,5,10]),k=RI(-2,4),arg=k<0?`1/${b**-k}`:String(b**k);return{q:`Evaluate log${b===10?'':'_'+b}(${arg}).`,a:`${arg} = ${b}${sup(k)}, so the answer is ${k}.`}}const m=RI(2,9),n=RI(2,9),p=PK([2,3,4,6].filter(x=>(m*n)%x===0).concat([1]));return{q:`Write as a single logarithm: log(${m}) + log(${n})${p>1?` − log(${p})`:''}`,a:`log(${m} × ${n}${p>1?' ÷ '+p:''}) = log(${m*n/p})`}}},
+ {s:'meth',re:/exponential equations|index equations/i,f:()=>{const b=PK([2,3,5]),k=RI(2,5),c=RI(-3,3);return{q:`Solve ${b}^(x ${sg(c)}) = ${b**k}.`,a:`${b**k} = ${b}${sup(k)}, so x ${sg(c)} = ${k} and x = ${k-c}.`}}},
+ {s:'meth',re:/derivatives of power and polynomial|d\/dx\(xⁿ\)|first principles|sum property/i,f:()=>{const c=[RI(-4,5)||2,RI(-6,6),RI(-9,9),RI(-9,9)];return{q:`Differentiate f(x) = ${poly(c)}.`,a:`f′(x) = ${poly([3*c[0],2*c[1],c[2]])}`}}},
+ {s:'meth',re:/equations of tangents/i,f:()=>{const a=RI(1,3),b=RI(-5,5),c=RI(-6,6),x0=RI(-3,3),y0=a*x0*x0+b*x0+c,m=2*a*x0+b;return{q:`Find the equation of the tangent to y = ${poly([a,b,c])} at x = ${x0}.`,a:`dy/dx = ${poly([2*a,b])} → m = ${m}; point (${x0}, ${y0}); y = ${poly([m,y0-m*x0])}`}}},
+ {s:'meth',re:/stationary points|second derivative test/i,f:()=>{let p=RI(-4,3),q=p+2*RI(1,3);const d=RI(-5,5),c=[1,-1.5*(p+q),3*p*q,d],f=x=>x**3+c[1]*x*x+c[2]*x+d;return{q:`Find and classify the stationary points of y = ${poly(c)}.`,a:`dy/dx = 3x² ${sg(-3*(p+q))}x ${sg(3*p*q)} = 3(x ${sg(-p)})(x ${sg(-q)}). Local max at (${p}, ${f(p)}), local min at (${q}, ${f(q)}).`.replace(/\(x \+ 0\)/g,'x')}}},
+ {s:'meth spec',re:/^chain rule|composite/i,f:()=>{const a=RI(2,5),b=RI(-6,6)||1,n=RI(3,7);return{q:`Differentiate y = (${a}x ${sg(b)})${sup(n)}.`,a:`dy/dx = ${n} × ${a}(${a}x ${sg(b)})${sup(n-1)} = ${n*a}(${a}x ${sg(b)})${sup(n-1)}`}}},
+ {s:'meth',re:/differentiate eˣ|ln\(f\(x\)\)|differentiate sin|differentiate cos|ln\(x\) and/i,f:()=>{const k=RI(2,6),t=RI(0,3);return[{q:`Differentiate y = e^(${k}x).`,a:`dy/dx = ${k}e^(${k}x)`},{q:`Differentiate y = ln(${k}x).`,a:`dy/dx = ${k}/(${k}x) = 1/x`},{q:`Differentiate y = sin(${k}x).`,a:`dy/dx = ${k}cos(${k}x)`},{q:`Differentiate y = cos(${k}x).`,a:`dy/dx = −${k}sin(${k}x)`}][t]}},
+ {s:'meth',re:/^product rule/i,f:()=>{const n=RI(2,4),k=RI(2,5);return{q:`Differentiate y = x${sup(n)}e^(${k}x).`,a:`Product rule: dy/dx = ${n}x${n-1>1?sup(n-1):''}e^(${k}x) + ${k}x${sup(n)}e^(${k}x) = x${n-1>1?sup(n-1):''}e^(${k}x)(${n} + ${k}x)`}}},
+ {s:'meth',re:/^quotient rule/i,f:()=>{const k=RI(2,5);return{q:`Differentiate y = e^(${k}x)/x.`,a:`(v·u′ − u·v′)/v² = (${k}xe^(${k}x) − e^(${k}x))/x² = e^(${k}x)(${k}x − 1)/x²`}}},
+ {s:'meth spec',re:/fundamental theorem|area under a curve above|definite integral as a limit|area enclosed by a curve/i,f:()=>{const a=3*RI(1,2),b=2*RI(0,3),c=RI(1,6),u=RI(1,3);return{q:`Evaluate ∫ from 0 to ${u} of (${poly([a,b,c])}) dx.`,a:`Antiderivative: ${poly([a/3,b/2,c,0])}. Evaluate from 0 to ${u}: ${poly([a/3,b/2,c,0]).replace(/x/g,'('+u+')')} = ${a/3*u**3+b/2*u*u+c*u}`}}},
+ {s:'meth',re:/integrate xⁿ|indefinite integral notation|anti-differentiation as the reverse/i,f:()=>{const a=3*RI(1,3),b=2*RI(1,4),c=RI(1,9);return{q:`Find ∫(${poly([a,b,c])}) dx.`,a:`${a/3===1?'':a/3}x³ + ${b/2===1?'':b/2}x² + ${c}x + C`}}},
+ {s:'meth',re:/binomial probabilities with nCr|binomial random variables as counts/i,f:()=>{const n=RI(5,12),p=PK([.2,.25,.3,.4,.5,.6]),k=Math.min(n,Math.max(0,Math.round(n*p)+RI(-1,1))),pr=NC(n,k)*p**k*(1-p)**(n-k);return{q:`X ~ Bin(${n}, ${p}). Find P(X = ${k}).`,a:`${n}C${k} × ${p}${sup(k)} × ${sf(1-p,2)}${sup(n-k)} = ${dp4(pr)}`}}},
+ {s:'meth',re:/binomial mean np/i,f:()=>{const n=RI(10,60),p=PK([.1,.2,.25,.4,.5,.75]);return{q:`X ~ Bin(${n}, ${p}). Find E(X) and SD(X).`,a:`E(X) = np = ${sf(n*p)}; Var = np(1 − p) = ${sf(n*p*(1-p))}; SD = ${sf(Math.sqrt(n*p*(1-p)))}`}}},
+ {s:'meth',re:/mean \(expected value\) of a discrete|variance and standard deviation of a discrete/i,f:()=>{const x=[0,1,2,3],ps=[[.1,.3,.4,.2],[.2,.2,.5,.1],[.4,.3,.2,.1],[.25,.25,.25,.25]][RI(0,3)],E=x.reduce((s,v,i)=>s+v*ps[i],0),V=x.reduce((s,v,i)=>s+v*v*ps[i],0)-E*E;return{q:`X takes values 0, 1, 2, 3 with probabilities ${ps.join(', ')}. Find E(X) and Var(X).`,a:`E(X) = Σx·p = ${sf(E)}; E(X²) = ${sf(V+E*E)}; Var(X) = E(X²) − [E(X)]² = ${sf(V)}`}}},
+ {s:'meth spec',re:/z-scores|normal probabilities and quantiles|standard normal/i,f:()=>{const mu=RI(40,80),s=RI(4,12),x=mu+RI(-2,2)*s+RI(-3,3),z=(x-mu)/s;return{q:`X ~ N(${mu}, ${s}²). Find the z-score of x = ${x} and P(X < ${x}).`,a:`z = (${x} − ${mu})/${s} = ${dp2(z)}; P(X < ${x}) ≈ ${dp4(Phi(z))}`}}},
+ {s:'meth',re:/approximate confidence interval for a proportion|approximate margin of error/i,f:()=>{const n=PK([100,150,200,250,400]),x=RI(Math.round(n*.2),Math.round(n*.7)),p=x/n,e=1.96*Math.sqrt(p*(1-p)/n);return{q:`In a random sample of ${n}, ${x} had the feature. Find an approximate 95% confidence interval for p.`,a:`p̂ = ${sf(p)}; E = 1.96√(p̂(1 − p̂)/n) = ${sf(e)}; CI ≈ (${dp4(p-e)}, ${dp4(p+e)})`}}},
+ {s:'spec',re:/confidence intervals for μ/i,f:()=>{const m=RI(40,90),s=RI(5,15),n=PK([25,36,49,64,100]),e=1.96*s/Math.sqrt(n);return{q:`A sample of ${n} has mean ${m}. The population SD is ${s}. Find a 95% confidence interval for μ.`,a:`E = 1.96 × ${s}/√${n} = ${sf(e)}; CI ≈ (${dp2(m-e)}, ${dp2(m+e)})`}}},
+ {s:'spec',re:/permutations, factorial|P\(n, r\)/i,f:()=>{const n=RI(5,10),r=RI(2,4);return{q:`How many ways can ${r} people be arranged in order from a group of ${n}?`,a:`ⁿPᵣ = ${n}!/(${n-r})! = ${NP(n,r)}`}}},
+ {s:'spec',re:/add, subtract, multiply and divide complex|form a \+ bi/i,f:()=>{const a=RI(-5,5),b=RI(-5,5)||1,c=RI(-5,5),d=RI(-5,5)||2;return{q:`Expand (${a} ${b<0?'−':'+'} ${Math.abs(b)}i)(${c} ${d<0?'−':'+'} ${Math.abs(d)}i).`,a:`= ${a*c} ${sg(a*d)}i ${sg(b*c)}i ${sg(-b*d)} (since i² = −1) = ${a*c-b*d} ${(a*d+b*c)<0?'−':'+'} ${Math.abs(a*d+b*c)}i`}}},
+ {s:'spec',re:/modulus and principal argument|polar \(cis\) forms/i,f:()=>{const k=RI(1,4),T=[[1,1,'√2',1,4],[-1,1,'√2',3,4],[-1,-1,'√2',-3,4],[1,-1,'√2',-1,4],['√3',1,'2',1,6],[1,'√3','2',1,3],[-1,'√3','2',2,3],['√3',-1,'2',-1,6]],[x,y,m,n,d]=PK(T),kk=v=>k===1?String(v):typeof v==='number'?String(k*v):k+v;return{q:`Write z = ${kk(x)} ${String(kk(y))[0]==='-'?'− '+String(kk(y)).slice(1):'+ '+kk(y)}i in polar form.`,a:`|z| = ${k===1?m:k*(m==='2'?2:1)+(m==='2'?'':'√2')}, Arg(z) = ${piF(n,d)}, so z = ${k===1?m:k*(m==='2'?2:1)+(m==='2'?'':'√2')} cis(${piF(n,d)})`}}},
+ {s:'spec',re:/De Moivre's theorem for integer|^De Moivre/i,f:()=>{const d=PK([6,4,3]),n=RI(3,6);let a=n,dd=d;let num=a%(2*dd);if(num>dd)num-=2*dd;return{q:`Use De Moivre's theorem to simplify (2 cis(${piF(1,d)}))${sup(n)}.`,a:`= 2${sup(n)} cis(${piF(n,d)}) = ${2**n} cis(${num===0?'0':piF(num,dd)}) (principal argument)`}}},
+ {s:'spec',re:/scalar \(dot\) product|dot product, projections/i,f:()=>{const u=[RI(-5,5),RI(-5,5),RI(-4,4)],v=[RI(-5,5),RI(-5,5),RI(-4,4)];if(!u.some(Boolean))u[0]=1;if(!v.some(Boolean))v[1]=2;const d=u[0]*v[0]+u[1]*v[1]+u[2]*v[2],m=w=>Math.hypot(...w);return{q:`For u = ${vec(u)} and v = ${vec(v)}, find u·v and the angle between them.`,a:`u·v = ${d<0?'−'+(-d):d}; |u| = ${sf(m(u))}, |v| = ${sf(m(v))}; θ = cos⁻¹(${d}/(${sf(m(u))} × ${sf(m(v))})) ≈ ${sf(Math.acos(Math.max(-1,Math.min(1,d/(m(u)*m(v)))))*180/Math.PI)}°`}}},
+ {s:'spec',re:/cross product/i,f:()=>{const a=[RI(-4,4),RI(-4,4),RI(-4,4)],b=[RI(-4,4),RI(-4,4),RI(-4,4)],c=[a[1]*b[2]-a[2]*b[1],a[2]*b[0]-a[0]*b[2],a[0]*b[1]-a[1]*b[0]];return{q:`Find a × b for a = ${tup(a)} and b = ${tup(b)}.`,a:`a × b = ${tup(c)}`}}},
+ {s:'spec',re:/determinant and inverse of 2 × 2|matrix addition, scalar/i,f:()=>{let A,d;do{A=[RI(-5,6),RI(-5,6),RI(-5,6),RI(-5,6)];d=A[0]*A[3]-A[1]*A[2]}while(!d);return{q:`Find the determinant and inverse of [[${A[0]}, ${A[1]}], [${A[2]}, ${A[3]}]].`,a:`det = (${A[0]})(${A[3]}) − (${A[1]})(${A[2]}) = ${d}; inverse = (1/${d}) [[${A[3]}, ${-A[1]}], [${-A[2]}, ${A[0]}]]`}}},
+ {s:'spec',re:/implicit differentiation/i,f:()=>{const a=RI(1,5),b=RI(1,5),r=RI(10,40);return{q:`Find dy/dx if ${a===1?'':a}x² + ${b===1?'':b}y² = ${r}.`,a:`${2*a}x + ${2*b}y·dy/dx = 0, so dy/dx = −${frac(a,b)==='1'?'':frac(a,b)}x/y`.replace('−/','−')}}},
+ {s:'spec',re:/integration by parts/i,f:()=>{const k=RI(2,5);return{q:`Find ∫ x e^(${k}x) dx.`,a:`u = x, dv = e^(${k}x)dx: (x/${k})e^(${k}x) − (1/${k*k})e^(${k}x) + C`}}},
+ /* ---- Chemistry ---- */
+ {s:'chem',re:/mass, moles and molar mass|the mole and avogadro/i,f:()=>{const [nm,M]=PK([['water (H₂O)',18.02],['carbon dioxide (CO₂)',44.01],['sodium chloride (NaCl)',58.44],['calcium carbonate (CaCO₃)',100.09],['sodium hydroxide (NaOH)',40.00],['glucose (C₆H₁₂O₆)',180.16],['ammonia (NH₃)',17.03],['sulfuric acid (H₂SO₄)',98.09]]),m=RI(5,200);return{q:`How many moles are in ${m} g of ${nm}? (M = ${M} g/mol) How many particles is that?`,a:`n = m/M = ${m}/${M} = ${sf(m/M)} mol; N = n × 6.022 × 10²³ = ${sf(m/M*6.022e23)}`}}},
+ {s:'chem',re:/concentration calculations/i,f:()=>{const n=RI(5,50)/100,V=PK([100,250,500,750]);return{q:`${n} mol of solute is dissolved to make ${V} mL of solution. Find the concentration.`,a:`c = n/V = ${n}/${V/1000} = ${sf(n/(V/1000))} mol/L`}}},
+ {s:'chem',re:/pH, pOH and ion concentrations|pH, its log scale/i,f:()=>{const c=PK([.1,.01,.05,.002,.25,.004]);return Math.random()<.5?{q:`Find the pH of ${c} mol/L HCl (a strong acid).`,a:`[H₃O⁺] = ${c}; pH = −log(${c}) = ${dp2(-Math.log10(c))}`}:{q:`Find the pH of ${c} mol/L NaOH at 25 °C.`,a:`pOH = −log(${c}) = ${dp2(-Math.log10(c))}; pH = 14 − pOH = ${dp2(14+Math.log10(c))}`}}},
+ {s:'chem',re:/q = mcΔT|from calorimetry/i,f:()=>{const m=RI(50,250),t=RI(3,25);return{q:`${m} g of water warms by ${t} °C. How much heat was absorbed? (c = 4.18 J g⁻¹ K⁻¹)`,a:`Q = mcΔT = ${m} × 4.18 × ${t} = ${sf(m*4.18*t,4)} J = ${sf(m*4.18*t/1000)} kJ`}}},
+ {s:'chem',re:/PV = nRT/i,f:()=>{const n=RI(5,40)/10,T=RI(0,60),V=RI(5,40);return{q:`Find the pressure of ${n} mol of an ideal gas in ${V} L at ${T} °C. (R = 8.314 J mol⁻¹ K⁻¹)`,a:`P = nRT/V = ${n} × 8.314 × ${T+273.15} / ${V} = ${sf(n*8.314*(T+273.15)/V)} kPa`}}},
+ {s:'chem',re:/Faraday calculations/i,f:()=>{const I=RI(1,10)/2,t=RI(10,60);const q=I*t*60,ne=q/96485;return{q:`A current of ${I} A flows for ${t} min through CuSO₄ solution. What mass of copper is deposited? (M(Cu) = 63.55 g/mol)`,a:`q = It = ${I} × ${t*60} = ${sf(q,4)} C; n(e⁻) = q/F = ${sf(ne)} mol; n(Cu) = n(e⁻)/2 = ${sf(ne/2)} mol; m = ${sf(ne/2*63.55)} g`}}},
+ {s:'chem',re:/Ka, Kb, pKa/i,f:()=>{const Ka=PK([1.8e-5,6.3e-5,1.3e-5,4.0e-6]),c=PK([.1,.05,.2,.5]),h=Math.sqrt(Ka*c);return{q:`Find the pH of a ${c} mol/L weak acid with Ka = ${sf(Ka,2)}.`,a:`[H₃O⁺] ≈ √(Ka × c) = √(${sf(Ka,2)} × ${c}) = ${sf(h)} mol/L; pH = ${dp2(-Math.log10(h))}`}}},
+ {s:'chem',re:/percentage yield|Yield calculations/i,f:()=>{const th=RI(20,90),ac=Math.round(th*RI(55,95))/100;return{q:`A reaction has a theoretical yield of ${th} g. ${ac} g of product is collected. Find the percentage yield.`,a:`% yield = ${ac}/${th} × 100 = ${sf(ac/th*100)}%`}}},
+ {s:'chem',re:/Calculate Kc, equilibrium|Kc and Ksp expressions/i,f:()=>{const a=RI(1,9)/10,b=RI(1,9)/10,c=RI(2,15)/10;return{q:`For H₂(g) + I₂(g) ⇌ 2HI(g), the equilibrium concentrations are [H₂] = ${a}, [I₂] = ${b}, [HI] = ${c} mol/L. Find Kc.`,a:`Kc = [HI]²/([H₂][I₂]) = ${c}²/(${a} × ${b}) = ${sf(c*c/(a*b))}`}}},
+ {s:'chem',re:/limiting reactants/i,f:()=>{const nH=RI(2,12)/2,nO=RI(1,8)/2;const lim=nH/2<nO?'H₂':'O₂',w=lim==='H₂'?nH:2*nO;return{q:`${nH} mol H₂ reacts with ${nO} mol O₂ (2H₂ + O₂ → 2H₂O). Which reactant is limiting, and how many moles of water form?`,a:`H₂ needs ${nH/2} mol O₂. ${lim} is limiting, so ${w} mol H₂O forms.`}}},
+ /* ---- Physics ---- */
+ {s:'phys',re:/SUVAT|displacement, velocity and acceleration/i,f:()=>{const u=RI(0,15),a=RI(1,6),t=RI(2,10);return{q:`A car starts at ${u} m/s and accelerates at ${a} m/s² for ${t} s. Find its final velocity and displacement.`,a:`v = u + at = ${u+a*t} m/s; s = ut + ½at² = ${u*t+.5*a*t*t} m`}}},
+ {s:'phys',re:/^projectile motion|independence of horizontal/i,f:()=>{const h=RI(5,60),v=RI(5,25),t=Math.sqrt(2*h/g9);return{q:`A ball is thrown horizontally at ${v} m/s from a ${h} m cliff. Find the time of flight and how far out it lands. (g = 9.8 m/s²)`,a:`t = √(2h/g) = ${sf(t)} s; range = v·t = ${sf(v*t)} m`}}},
+ {s:'phys',re:/uniform circular motion|centripetal force/i,f:()=>{const m=RI(1,20)*50,v=RI(5,30),r=RI(10,100);return{q:`A ${m} kg car rounds a curve of radius ${r} m at ${v} m/s. Find its centripetal acceleration and force.`,a:`a = v²/r = ${sf(v*v/r)} m/s²; F = ma = ${sf(m*v*v/r)} N`}}},
+ {s:'phys',re:/universal gravitation|g = GM\/r²/i,f:()=>{const h=PK([400,2000,20200,35786]);const r=6.37e6+h*1e3,g=6.67e-11*5.97e24/(r*r);return{q:`Find the gravitational field strength ${h} km above Earth's surface. (M = 5.97 × 10²⁴ kg, R = 6.37 × 10⁶ m, G = 6.67 × 10⁻¹¹)`,a:`r = R + h = ${sf(r)} m; g = GM/r² = ${sf(g)} N/kg`}}},
+ {s:'phys',re:/series and parallel circuits|Ohm's law/i,f:()=>{const a=PK([2,4,6,10,12,20]),b=PK([3,4,5,6,15,30]),V=PK([6,9,12,24]),Rp=a*b/(a+b);return{q:`Resistors of ${a} Ω and ${b} Ω are connected to a ${V} V supply. Find the total current if they are (a) in series, (b) in parallel.`,a:`(a) R = ${a+b} Ω, I = V/R = ${sf(V/(a+b))} A. (b) 1/R = 1/${a} + 1/${b} → R = ${sf(Rp)} Ω, I = ${sf(V/Rp)} A`}}},
+ {s:'phys',re:/half-life/i,f:()=>{const N=PK([800,1600,6400,1000]),T=RI(2,12),n=RI(2,5);return{q:`A sample has ${N} undecayed nuclei and a half-life of ${T} days. How many remain after ${T*n} days?`,a:`n = ${T*n}/${T} = ${n} half-lives; N = ${N} × (½)${sup(n)} = ${N/2**n}`}}},
+ {s:'phys',re:/E = hf|photoelectric effect, E/i,f:()=>{const l=RI(200,700),E=6.626e-34*3e8/(l*1e-9),W=PK([2.3,2.1,4.3,1.9]);return{q:`Light of wavelength ${l} nm hits a metal with work function ${W} eV. Find the photon energy (eV) and the maximum kinetic energy of the photoelectrons.`,a:`E = hc/λ = ${sf(E)} J = ${dp2(E/1.602e-19)} eV; Ek = E − W = ${E/1.602e-19-W>0?dp2(E/1.602e-19-W)+' eV':'below zero, so no electrons are emitted'}`}}},
+ {s:'phys',re:/time dilation/i,f:()=>{const [b,g]=PK([[.6,1.25],[.8,5/3],[.28,1/0.96],[.96,1/0.28]]),t=RI(2,20);return{q:`A clock moves at ${b}c relative to you. ${t} s pass on the clock (proper time). How much time passes for you?`,a:`γ = 1/√(1 − v²/c²) = ${sf(g)}; t = γt₀ = ${sf(g*t)} s`}}},
+ {s:'phys',re:/ΔE = Δmc²|mass defect|mass–energy equivalence/i,f:()=>{const m=RI(1,9)*Math.pow(10,-RI(28,30));return{q:`A nuclear reaction has a mass defect of ${sf(m)} kg. How much energy is released?`,a:`E = Δmc² = ${sf(m)} × (3.00 × 10⁸)² = ${sf(m*9e16)} J`}}},
+ {s:'phys',re:/v = fλ/i,f:()=>{const f=RI(2,50)*10,l=RI(5,40)/10;return{q:`A wave has frequency ${f} Hz and wavelength ${l} m. Find its speed and period.`,a:`v = fλ = ${sf(f*l)} m/s; T = 1/f = ${sf(1/f)} s`}}},
+ {s:'phys',re:/Q = mL|specific latent heat/i,f:()=>{const m=RI(1,20)/10;return{q:`How much energy is needed to melt ${m} kg of ice at 0 °C? (L = 3.34 × 10⁵ J/kg)`,a:`Q = mL = ${m} × 3.34 × 10⁵ = ${sf(m*3.34e5)} J`}}},
+ {s:'phys',re:/specific heat capacity, Q/i,f:()=>{const m=RI(1,10)/2,t=RI(5,60);return{q:`How much energy raises ${m} kg of water by ${t} °C? (c = 4180 J kg⁻¹ K⁻¹)`,a:`Q = mcΔT = ${m} × 4180 × ${t} = ${sf(m*4180*t)} J`}}},
+ {s:'phys',re:/de Broglie/i,f:()=>{const v=RI(1,9)*1e6;return{q:`Find the de Broglie wavelength of an electron moving at ${sf(v)} m/s. (mₑ = 9.11 × 10⁻³¹ kg)`,a:`λ = h/(mv) = 6.626 × 10⁻³⁴ / (9.11 × 10⁻³¹ × ${sf(v)}) = ${sf(6.626e-34/(9.11e-31*v))} m`}}},
+ {s:'phys',re:/Coulomb's law/i,f:()=>{const a=RI(1,9),b=RI(1,9),r=RI(2,20)/100;return{q:`Find the force between charges of ${a} µC and ${b} µC that are ${r} m apart. (k = 8.99 × 10⁹)`,a:`F = kq₁q₂/r² = ${sf(8.99e9*a*b*1e-12/(r*r))} N`}}},
+ {s:'phys',re:/F = BIL/i,f:()=>{const B=RI(1,9)/10,I=RI(1,10),L=RI(1,10)/10;return{q:`A ${L} m wire carrying ${I} A sits at right angles to a ${B} T field. Find the force on it.`,a:`F = BIL sinθ = ${B} × ${I} × ${L} × 1 = ${sf(B*I*L)} N`}}},
+ {s:'phys',re:/^transformers/i,f:()=>{const Np=PK([100,200,500,1000]),Ns=PK([20,50,2000,4000]),V=PK([240,120,12]);return{q:`A transformer has ${Np} primary turns and ${Ns} secondary turns. The primary voltage is ${V} V. Find the secondary voltage.`,a:`Vs/Vp = Ns/Np → Vs = ${V} × ${Ns}/${Np} = ${sf(V*Ns/Np)} V (${Ns>Np?'step-up':'step-down'})`}}},
+ {s:'phys',re:/momentum, impulse and conservation|F = ma/i,f:()=>{const m1=RI(1,10),v1=RI(2,12),m2=RI(1,10);return{q:`A ${m1} kg trolley at ${v1} m/s hits a stationary ${m2} kg trolley and they stick together. Find their common velocity.`,a:`m₁v₁ = (m₁ + m₂)v → v = ${m1*v1}/${m1+m2} = ${sf(m1*v1/(m1+m2))} m/s`}}}
+];
+CALC.forEach(c=>c.s=c.s.split(' '));
+
+const TPL={
+ maths:[
+  dp=>({q:`State the rule, formula or definition behind: ${dp}.`,a:'A strong answer: the exact rule or formula, any conditions (domain, restrictions, n ≠ −1, etc.), correct notation, and a one-line example.'}),
+  dp=>({q:`When and why would you use this in an exam: ${dp}?`,a:'A strong answer: the type of question that signals it, what it lets you find, and how you would recognise it in an unfamiliar problem.'}),
+  dp=>({q:`What is the most common mistake with this, and how do you avoid it? ${dp}`,a:'A strong answer: a specific error (sign, missing step, wrong formula, units, domain), why it happens, and a check you can do.'}),
+  dp=>({q:`Write your own exam-style question on this, then solve it fully: ${dp}.`,a:'A strong answer: a question with numbers that tests the dot point, every step shown, and a check of the final answer.'}),
+  dp=>({q:`Explain this to a Year 10 student in three sentences: ${dp}.`,a:'A strong answer: plain language, the key idea, and a small example. If you get stuck, that part needs more study.'})],
+ sci:[
+  dp=>({q:`Define the key terms in: ${dp}.`,a:'A strong answer: a precise definition of each scientific term, using the language your syllabus and textbook use.'}),
+  dp=>({q:`Explain this as you would in a 3-mark exam answer: ${dp}.`,a:'A strong answer: a clear claim, reasoning with the correct scientific concept, and a link back to the question; correct terms and units throughout.'}),
+  dp=>({q:`Draw and label a diagram for this, then explain it in two sentences: ${dp}.`,a:'A strong answer: a labelled diagram (particles, fields, energy levels or apparatus as relevant) and a short explanation that refers to it.'}),
+  dp=>({q:`Describe an observation or experiment that is evidence for this: ${dp}.`,a:'A strong answer: what is done or observed, what is measured, and how the result supports the idea.'}),
+  dp=>({q:`Predict and explain what changes if one variable increases. ${dp}`,a:'A strong answer: names the variable, states the direction of change, and explains it with the underlying relationship or principle.'})],
+ lit:[
+  dp=>({q:`Explain how this works in a text you're studying, with one quotation: ${dp}.`,a:'A strong answer: names the text and technique, embeds a short quotation, and explains its effect on meaning and readers.'}),
+  dp=>({q:`Write a thesis statement on this for a text you've studied: ${dp}.`,a:'A strong answer: an arguable claim about the text that names the author, a concept and how it is constructed, in one or two sentences.'}),
+  dp=>({q:`Name three textual features linked to this and the effect of each: ${dp}.`,a:'A strong answer: three specific features with precise terminology and a clear effect for each.'}),
+  dp=>({q:`How might different readers interpret this differently? ${dp}`,a:'A strong answer: two contrasting readings, the values or contexts behind each, and evidence from the text.'})],
+ sor:[
+  dp=>({q:`Explain this with reference to one religious tradition: ${dp}.`,a:'A strong answer: names the tradition, uses its correct terms, and gives a specific belief, text or practice as evidence.'}),
+  dp=>({q:`Evaluate this. Make a judgement and support it with two pieces of evidence: ${dp}.`,a:'A strong answer: a clear judgement, evidence from sources or traditions, a counterpoint, and a justified conclusion.'}),
+  dp=>({q:`Define the key terms, then give an example from a tradition you study: ${dp}.`,a:'A strong answer: accurate definitions and one well-chosen example.'}),
+  dp=>({q:`Compare how two traditions approach this: ${dp}.`,a:'A strong answer: one similarity and one difference, each backed by a specific teaching or practice.'})],
+ other:[
+  dp=>({q:`Explain in your own words: ${dp}.`,a:'A strong answer: accurate key terms, the main idea, and an example.'}),
+  dp=>({q:`What would an exam question on this look like? Write one and answer it: ${dp}.`,a:'A strong answer: a realistic question and a complete, structured answer.'})]
+};
+const ACT=/^(prove|solve|sketch|find|calculate|differentiate|integrate|expand|simplify|rationalise|convert|evaluate|construct|balance|analyse)\b/i;
+function sylQuestion(r,opt){
+  const calc=opt.calc&&CALC.filter(c=>c.s.includes(r.sub)&&c.re.test(r.dp));
+  if(calc&&calc.length&&(!opt.concept||Math.random()<.75)){const g=PK(calc).f();return{type:'Calculation',q:g.q,a:g.a}}
+  if(!opt.concept)return null;
+  const grp=['meth','spec'].includes(r.sub)?'maths':['chem','phys'].includes(r.sub)?'sci':r.sub==='lit'?'lit':r.sub==='sor'?'sor':'other';
+  const dp=r.dp.replace(/\.$/,'');
+  if(ACT.test(dp)&&grp!=='lit'&&grp!=='sor'){
+    return /^prove/i.test(dp)?{type:'Proof',q:`${dp}. Write a full proof.`,a:'A strong answer: states what is to be proved, uses the right method (direct, contradiction, induction), justifies every step, and ends with a conclusion.'}
+      :{type:'Practice',q:`${dp}: make up a typical example and work it through.`,a:'A strong answer: a realistic example, every step shown with correct notation, and a check of the result.'};
+  }
+  const t=PK(TPL[grp])(dp);return{type:'Concept',q:t.q,a:t.a};
+}
+function sylGenerate(pool,n,opt){
+  const ranked=pool.map(r=>({r,k:Math.random()+(r.stage||0)*.6})).sort((a,b)=>a.k-b.k).map(x=>x.r);
+  const out=[],seen=new Set(S.cards.map(c=>c.q));let i=0,tries=0;
+  while(out.length<n&&tries<n*6&&ranked.length){const r=ranked[i%ranked.length];i++;tries++;
+    const g=sylQuestion(r,opt);if(!g||seen.has(g.q))continue;seen.add(g.q);
+    out.push({...g,sub:r.sub,src:`Syllabus · U${r.unit} ${r.topic}`,a:g.a+(g.type==='Calculation'?'':`\n\nDot point: ${r.dp} (Unit ${r.unit}: ${r.topic})`)})}
+  return out;
+}
+
+let gen=[],genSrc='';
+async function runGen(){
+  const files=[...$('docIn').files],paste=$('docPaste').value.trim();
+  if(!files.length&&!paste){$('genMsg').textContent='Choose a file or paste some notes first.';return}
+  $('genGo').disabled=true;let text='',names=[];
+  try{
+    for(const f of files){$('genMsg').textContent=`Reading ${f.name}…`;text+='\n\n'+await readFile(f);names.push(f.name)}
+    if(paste){text+='\n\n'+paste;names.push('pasted notes')}
+  }catch(e){$('genMsg').textContent='That file couldn\'t be read. Try saving it as .docx, .txt, or a PDF with selectable text (scanned pages have no text to read).';$('genGo').disabled=false;return}
+  const words=(text.match(/\S+/g)||[]).length;
+  if(words<30){$('genMsg').textContent='Not enough readable text found. Scanned PDFs are pictures, not text: copy the text in, or use the original file.';$('genGo').disabled=false;return}
+  genSrc=names.join(', ').slice(0,60);
+  const max=Math.min(60,Math.max(10,Math.round(words/40)));
+  let list=[];
+  if($('qsUse').checked&&S.settings.qsUrl){
+    $('genMsg').textContent='Asking your question service…';
+    try{list=await serviceGen(text,sub($('gSub').value).name)}catch(e){$('genMsg').textContent=IN_CLAUDE?'Your question service can only be reached from the independent version of Steady. Using the built-in generator instead.':'Your question service didn\'t answer. Using the built-in generator instead.'}
+  }
+  if(!list.length)list=generate(text,max);
+  gen=list.map(g=>({...g,on:true,id:uid()}));
+  $('genMsg').textContent=gen.length?`${gen.length} questions from ${words.toLocaleString()} words. Check them below.`:'No clear questions found. Notes with definitions, headings and bullet lists work best.';
+  $('genGo').disabled=false;rGen();
+  if(gen.length)$('genBox').scrollIntoView({behavior:'smooth',block:'start'});
+}
+function rGen(){
+  $('genBox').hidden=!gen.length;
+  $('genList').innerHTML=gen.map(g=>`<div class="gq"><input type="checkbox" data-gon="${g.id}" ${g.on?'checked':''} aria-label="Keep this question"><div class="grid" style="gap:6px"><span class="tag" style="justify-self:start">${esc(g.type)}</span><textarea data-gq="${g.id}" rows="2" aria-label="Question">${esc(g.q)}</textarea><textarea data-ga="${g.id}" rows="2" aria-label="Answer">${esc(g.a)}</textarea></div><button class="x" data-gdel="${g.id}" aria-label="Discard">×</button></div>`).join('');
+  $('genAdd').textContent=`Add ${gen.filter(g=>g.on).length} selected`;
+}
+
+
+function fillTopics(){
+  const s_=$('sqSub').value,u=$('sqUnit').value,cur=$('sqTopic').value;
+  const ts=[...new Set(sylRows().filter(r=>r.sub===s_&&(!u||r.unit==u)).map(r=>(u?'':'U'+r.unit+'|')+r.topic))];
+  $('sqTopic').innerHTML='<option value="">All topics</option>'+ts.map(t=>`<option value="${esc(t)}">${esc(t.replace(/^U(\d)\|/,'Unit $1 · '))}</option>`).join('');
+  if(ts.includes(cur))$('sqTopic').value=cur;
+}
+function setMode(m){document.querySelectorAll('#genMode button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.mode===m));$('pSyl').hidden=m!=='syl';$('pDoc').hidden=m!=='doc';pref('genMode',m)}
+async function runSylGen(){
+  if(sylState!=='ok'&&!S.syl.length){$('genMsg').textContent='The syllabus is still loading. Try again in a moment.';return}
+  const s_=$('sqSub').value,u=$('sqUnit').value,tv=$('sqTopic').value,f=$('sqFocus').value,n=+$('sqN').value;
+  const opt={calc:$('sqCalc').checked,concept:$('sqCon').checked};
+  if(!opt.calc&&!opt.concept){$('genMsg').textContent='Tick at least one question type.';return}
+  let tu='',tt=tv;const m=tv.match(/^U(\d)\|(.*)$/);if(m){tu=m[1];tt=m[2]}
+  const pool=sylRows().filter(r=>r.sub===s_&&(!u||r.unit==u)&&(!tu||r.unit==tu)&&(!tt||r.topic===tt)&&(f==='all'||(f==='unseen'?r.stage===0:r.stage<2)));
+  if(!pool.length){$('genMsg').textContent=f==='all'?'No dot points match.':'Every dot point here is already exam-ready. Choose "Every dot point" to keep practising.';return}
+  $('sqGo').disabled=true;let list=[];
+  if($('qsUse').checked&&S.settings.qsUrl){
+    $('genMsg').textContent='Asking your question service…';
+    const text='Write questions that test these syllabus dot points. Include worked answers.\n'+pool.slice(0,80).map(r=>`- Unit ${r.unit}, ${r.topic}: ${r.dp}`).join('\n');
+    try{list=(await serviceGen(text,sub(s_).name)).map(g=>({...g,sub:s_,src:'Syllabus'}))}catch(e){$('genMsg').textContent=IN_CLAUDE?'Your question service only works in the independent version. Using the built-in generator.':'Your question service didn\'t answer. Using the built-in generator.'}
+  }
+  if(!list.length)list=sylGenerate(pool,n,opt);
+  $('sqGo').disabled=false;
+  if(!list.length){$('genMsg').textContent=opt.calc&&!opt.concept?'None of these dot points are calculations. Tick "Concept and exam-style" too.':'No new questions. You may already have these as cards.';return}
+  const nc=list.filter(g=>g.type==='Calculation').length;
+  gen=list.map(g=>({...g,on:true,id:uid()}));genSrc='Syllabus';
+  $('genMsg').textContent=`${gen.length} questions from ${pool.length} dot points${nc?`, ${nc} with worked calculations`:''}. Check them below.`;
+  rGen();$('genBox').scrollIntoView({behavior:'smooth',block:'start'});
+}
+
+/* ---------- coach (rule-based analysis, runs on device) ---------- */
+const f1=x=>String(Math.round(x*10)/10);
+const sumMin=a=>a.reduce((x,s)=>x+(+s.min||0),0);
+const since=d=>S.sessions.filter(s=>s.day>=d);
+const subTarget=s=>+s.wk||S.settings.goalMax/Math.max(1,subs().length);
+const avgQ=a=>a.reduce((x,s)=>x+s.q,0)/a.length;
+const MTIPS={'Concept gap':'Go back to the dot point, rebuild the idea from your textbook, make recall cards from it, then try fresh questions.','Careless algebra':'Write one step per line and check answers by substituting back in. Save 5 minutes at the end of every paper for checking.','Misread':'Underline the command word and circle every given value before you write anything.','Time':'Run every practice set on Exam pacing, and skip any question that goes past its marks × 1.5 minutes, then come back.'};
+function coach(){
+  const t=today(),st=S.settings,ins=[],add=(lvl,title,d,score)=>ins.push({lvl,title,d,score});
+  const ws=weekStart(),dayN=(new Date().getDay()+6)%7+1,wk=sumMin(since(ws))/60;
+  const first=S.sessions.reduce((m,s)=>s.day<m?s.day:m,t);
+  const ms=t.slice(0,8)+'01',me=addDays(t.slice(0,8)+String(new Date(+t.slice(0,4),+t.slice(5,7),0).getDate()).padStart(2,'0'),1),gMf=+st.goalMonth||Math.round(st.goalMax*4.33);
+  let ys=st.yearStart||t.slice(0,4)+'-01-01';if(ys>t)ys=t.slice(0,4)+'-01-01';
+  const ye=addDays(ys,365),gYf=+st.goalYear||800;
+  const span=(a,b,full,len)=>{const es=first>a?first:a,tot=Math.max(1,daysBetween(es,b)),g=Math.max(1,Math.round(full*tot/len)),el=Math.min(tot,daysBetween(es,t)+1);return{es,g,exp:g*el/tot,left:Math.max(1,tot-el+1),part:es>a}};
+  const M=span(ms,me,gMf,daysBetween(ms,me)),Y=span(ys,ye,gYf,365);
+  const mo=sumMin(since(M.es))/60,yr=sumMin(S.sessions.filter(s=>s.day>=Y.es&&s.day<ye))/60;
+  const goals=[{n:'This week',v:wk,g:st.goalMin,g2:st.goalMax,exp:st.goalMin*dayN/7,left:7-dayN+1},
+    {n:'This month',v:mo,g:M.g,exp:M.exp,left:M.left,part:M.part},
+    {n:'This year',v:yr,g:Y.g,exp:Y.exp,left:Y.left,part:Y.part}];
+  const gw=goals[0];
+  if(gw.v>=st.goalMax)add('good',`Weekly target hit: ${f1(gw.v)} hrs`,`That's your full ${st.goalMax} hrs. More hours now are worth less than sleep and exercise, so keep the rest of the week steady.`,5);
+  else if(gw.v>=gw.exp)add('good','Ahead of your weekly pace',`${f1(gw.v)} hrs so far. The pace for ${st.goalMin} hrs by day ${dayN} is ${f1(gw.exp)}. ${gw.v>=st.goalMin?'Minimum done.':f1(st.goalMin-gw.v)+' hrs to your minimum.'}`,3);
+  else{const need=(st.goalMin-gw.v)/gw.left;add(need>4?'bad':'warn',`${f1(gw.exp-gw.v)} hrs behind your weekly pace`,`To reach ${st.goalMin} hrs you need about ${f1(need)} hrs ${gw.left>1?`a day for the ${gw.left} days left`:'today'}.${need>4?' That is a lot: aim for what you can do well, protect your sleep, and carry the rest into next week.':''}`,8+Math.min(5,gw.exp-gw.v))}
+  goals.slice(1).forEach(g=>{if(g.v<g.exp*.85&&g.exp>2){const need=(g.g-g.v)/g.left;add('warn',`${g.n}: ${f1(g.exp-g.v)} hrs behind pace`,`${f1(g.v)} of ${g.g} hrs${g.part?' (goal scaled to when you started logging)':''}. Closing the gap takes about ${f1(Math.min(need*7,(st.goalMax||22)*1.5))} hrs a week${need*7>(st.goalMax||22)*1.5?' at most: the full gap is too big to close safely, so lower this goal or accept part of it':''}.`,g.n==='This month'?6:5)}});
+  const d14=addDays(t,-13),d7=addDays(t,-6),days=new Set(since(d14).map(s=>s.day));
+  const last=S.sessions.reduce((m,s)=>s.day>m?s.day:m,''),gap=last?daysBetween(last,t):null;
+  if(!S.sessions.length)add('tip','Log your first block','The coach works from your sessions. Run a focus block on the timer, then rate it.',10);
+  else if(gap>=3)add('bad',`${gap} days since your last session`,'Restart small: one 25-minute block today beats waiting for a big day.',9);
+  else if(days.size>=10)add('good',`Studied ${days.size} of the last 14 days`,'Consistency like this is what moves results. Keep the chain going.',4);
+  else if(days.size<=5)add('warn',`Only ${days.size} study day${days.size===1?'':'s'} in the last 14`,'Short daily blocks stick better than long catch-up days. Aim for at least 5 days a week.',6);
+  const all=sylRows();
+  const per=subs().map(s=>{const L14=since(d14).filter(x=>x.sub===s.id),L7=L14.filter(x=>x.day>=d7),rated=L14.filter(x=>x.q),rows=all.filter(r=>r.sub===s.id),ready=rows.filter(r=>r.stage>=2).length;
+    const ia=S.ias.filter(i=>i.sub===s.id&&i.date>=t).sort((a,b)=>a.date<b.date?-1:1)[0];
+    return{s,h7:sumMin(L7)/60,h14:sumMin(L14)/60,tgt:subTarget(s),q:rated.length?avgQ(rated):null,rows:rows.length,ready,pct:rows.length?ready/rows.length:null,ia,iaDays:ia?daysBetween(t,ia.date):null,due:dueCards(s.id).length,retest:S.errs.filter(e=>e.sub===s.id&&!e.done&&e.due<=t).length}});
+  const neg=per.filter(p=>p.h7===0);
+  if(S.sessions.length&&neg.length)add(neg.some(p=>p.iaDays!=null&&p.iaDays<=21)?'bad':'warn',`No study this week: ${neg.map(p=>p.s.name).join(', ')}`,'Untouched subjects fade fastest. Give each one at least one block in the next three days.',7);
+  const tot14=per.reduce((a,p)=>a+p.h14,0);
+  if(tot14>=6)per.filter(p=>p.h14>p.tgt*2*1.8).forEach(p=>{const low=per.filter(x=>x!==p).sort((a,b)=>a.h14/a.tgt-b.h14/b.tgt)[0];add('tip',`${p.s.name} is taking ${Math.round(p.h14/tot14*100)}% of your time`,`That's well over its target${low?`. Move one block a week to ${low.s.name}`:''}.`,4)});
+  per.filter(p=>p.iaDays!=null&&p.iaDays<=14).forEach(p=>add(p.iaDays<=5?'bad':'warn',`${p.s.name} ${p.ia.kind.toLowerCase()} in ${p.iaDays===0?'0 days (today)':p.iaDays+' day'+(p.iaDays===1?'':'s')}: ${p.ia.name}`,p.h7<2?`Only ${f1(p.h7)} hrs on ${p.s.name} this week. Book at least ${(x=>f1(x)+(x===1?' hr':' hrs'))(Math.max(1,Math.max(1,(p.ia.kind==='Final'?6:4)-p.h7)/Math.max(1,Math.min(p.iaDays,7))))} a day on it until it's in, and check every section against the ISMG.`:`${f1(p.h7)} hrs on it this week. Keep going, and check every section against the ISMG before you submit.`,9+(14-p.iaDays)/2));
+  const r14=since(d14).filter(s=>s.q),p28=S.sessions.filter(s=>s.q&&s.day>=addDays(t,-27)&&s.day<d14),unr=since(d14).filter(s=>!s.q).length;
+  if(r14.length>=3){const a=avgQ(r14);
+    if(a<3)add('warn',`Focus is averaging ${f1(a)} out of 5`,'Try 25-minute blocks, phone in another room, and write the one task down before you start.',7);
+    else if(p28.length>=3&&a-avgQ(p28)>=.5)add('good',`Focus is up: ${f1(avgQ(p28))} → ${f1(a)} out of 5`,'Whatever changed in the last two weeks is working. Keep it.',4);
+    const B=[['mornings',0,12],['afternoons',12,17],['evenings',17,21],['late nights',21,24]].map(([n,lo,hi])=>{const L=S.sessions.filter(s=>s.q&&s.at&&s.day>=addDays(t,-41)&&new Date(s.at).getHours()>=lo&&new Date(s.at).getHours()<hi);return{n,c:L.length,a:L.length?avgQ(L):0}}).filter(x=>x.c>=2).sort((x,y)=>y.a-x.a);
+    if(B.length>=2&&B[0].a-B[B.length-1].a>=.7)add('tip',`Your best focus is in ${B[0].n}`,`${B[0].n[0].toUpperCase()+B[0].n.slice(1)} average ${f1(B[0].a)}/5, ${B[B.length-1].n} ${f1(B[B.length-1].a)}/5. Put your hardest subject there.`,5)}
+  if(unr>=3)add('tip',`${unr} sessions aren't rated`,'Rate each block (focus and what you did) so the coach can judge quality, not just hours.',3);
+  const L=since(d14),T14=sumMin(L),share=k=>sumMin(L.filter(s=>s.task===k))/(T14||1);
+  if(T14>=180){if(share('Recall')<.15)add('tip','Not much active recall',`Only ${Math.round(share('Recall')*100)}% of the last two weeks was recall. Start blocks with 10 minutes of due cards.`,5);
+    if(share('Practice')<.3)add('tip','More timed practice','Marks come from doing questions under time. Make at least a third of your hours timed practice with Exam pacing.',5)}
+  const notReady=all.filter(r=>r.stage<2).length,cut=Date.now()-14*DAY;
+  const moved=Object.values(S.prog).filter(p=>p.ts>=cut&&p.stage>=2).length+S.syl.filter(r=>r.ts>=cut&&r.stage>=2).length;
+  if(st.examDate&&st.examDate>t&&all.length){const wks=Math.max(1,daysBetween(t,st.examDate)/7),need=notReady/wks,rate=moved/2;
+    add(rate>=need?'good':'warn',`${notReady} dot points not exam-ready, ${Math.round(wks)} weeks to exams`,`You need about ${Math.ceil(need)} a week. Your last two weeks averaged ${f1(rate)}. ${rate>=need?"You're on pace.":'Use "Practise this topic" on your weakest topics to speed up.'}`,rate>=need?3:7)}
+  else if(!st.examDate)add('tip','Add your exam start date','Set it under Subjects & data so the coach can check whether your syllabus progress is on pace.',2);
+  const due=dueCards('').length,sumD=o=>Object.entries(o||{}).filter(([d])=>d>=d7).reduce((a,[,n])=>a+n,0),r7=sumD(S.stats.rev),g7=sumD(S.stats.good);
+  if(due>40)add('warn',`${due} recall cards overdue`,'Clear about 20 a day before adding new ones. Backlogs grow fast.',6);
+  if(r7>=20){const ret=g7/r7;add(ret<.7?'tip':'good',ret<.7?`You remembered ${Math.round(ret*100)}% of cards this week`:`${r7} reviews this week, ${Math.round(ret*100)}% remembered`,ret<.7?'Some cards may be too big. Split long answers into smaller cards with one idea each.':'That is strong retention.',ret<.7?4:2)}
+  else if(S.cards.length)add('tip','Review cards every day',`${r7} review${r7===1?'':'s'} in the last 7 days. Ten minutes a day keeps the schedule working.`,4);
+  const od=S.errs.filter(e=>!e.done&&e.due<=t).length;if(od)add('warn',`${od} mistake retest${od>1?'s':''} due`,'Redo them without looking at the solution first.',6);
+  const ty={};S.errs.filter(e=>(e.at||0)>=Date.now()-30*DAY).forEach(e=>ty[e.type]=(ty[e.type]||0)+1);const top=Object.entries(ty).sort((a,b)=>b[1]-a[1])[0];
+  if(top&&top[1]>=3)add('tip',`Most lost marks: ${top[0].toLowerCase()} (${top[1]} this month)`,MTIPS[top[0]],6);
+  const notes=since(d7).map(s=>s.note||'').join(' ').toLowerCase();
+  if(/phone|distract|social media|tiktok|instagram|youtube|snapchat/.test(notes))add('tip','Distractions came up in your notes','Put your phone in another room or on focus mode for every block. It removes the decision.',5);
+  if(/tired|sleep|exhaust/.test(notes))add('tip','Tiredness came up in your notes','Move hard work earlier in the day and keep a regular bedtime. Sleep is when memory consolidates.',5);
+  if(/stuck|confus|don'?t understand|lost/.test(notes))add('tip','You noted getting stuck','Log it in the Mistake log as a concept gap, and take the exact question to your teacher this week.',5);
+  const byDay={};since(d7).forEach(s=>byDay[s.day]=(byDay[s.day]||0)+s.min);const maxD=Math.max(0,...Object.values(byDay))/60;
+  if(maxD>6)add('tip',`${f1(maxD)} hrs in one day this week`,'Long days give diminishing returns. Spread it out, break for 10 minutes each hour, and keep one evening free.',4);
+  /* next session plan */
+  const scored=per.map(p=>{const r=[];let sc=0;const def=Math.max(0,1-p.h14/(2*p.tgt));sc+=def*2;if(def>.5)r.push(`${f1(p.h14)} of ${f1(2*p.tgt)} target hrs in the last two weeks`);
+    if(p.iaDays!=null&&p.iaDays<=21){sc+=(21-p.iaDays)/21*4+(p.iaDays<=7?1.5:0);r.push(`${p.ia.kind.toLowerCase()} due in ${p.iaDays} days`)}
+    if(p.pct!=null){sc+=1-p.pct;if(p.pct<.4)r.push(`${Math.round(p.pct*100)}% of dot points exam-ready`)}
+    sc+=Math.min(1,p.due/20)+p.retest*.3;if(p.due>=5)r.push(`${p.due} cards due`);return{...p,sc,r}}).sort((a,b)=>b.sc-a.sc);
+  let plan=null;const P=scored[0];
+  if(P){const steps=[];let task='Practice',focus=[];
+    if(P.due)steps.push([10,`Active recall: ${P.due} ${P.s.name} card${P.due>1?'s':''} due`]);
+    if(P.retest)steps.push([5,`Retest ${P.retest} logged mistake${P.retest>1?'s':''} without the solution`]);
+    const main=Math.max(20,45-steps.reduce((a,x)=>a+x[0],0));
+    if(P.iaDays!=null&&P.iaDays<=14){task='Drafting';steps.push([main,`Draft ${P.ia.name}: work on your weakest ISMG criterion`])}
+    else{const rows=all.filter(r=>r.sub===P.s.id),act=new Set(rows.filter(r=>r.stage>0).map(r=>r.unit)),mx=Math.max(0,...act);
+      const pool=act.size?rows.filter(r=>act.has(r.unit)||r.unit===mx+1):rows.filter(r=>r.unit===Math.min(...rows.map(x=>x.unit)));
+      focus=pool.filter(r=>r.stage<2).sort((a,b)=>b.stage-a.stage||a.unit-b.unit).slice(0,2);
+      steps.push([main,focus.length?`Timed questions on: ${focus.map(r=>r.dp).join('; ')}. Mark them and log every dropped mark`:'Timed past-paper questions on Exam pacing, then mark them and log every dropped mark'])}
+    steps.push([5,'Rate the block and note what you did']);
+    plan={P,steps,task,focus,why:P.r.length?P.r.join(', '):'it has the most to gain right now'}}
+  ins.sort((a,b)=>b.score-a.score);
+  const bad=ins.filter(i=>i.lvl==='bad').length,warn=ins.filter(i=>i.lvl==='warn').length;
+  const head=!S.sessions.length?"Let's get your first week going":bad?'Behind in places, but recoverable':warn>2?'Mostly on track, with a few things to fix':warn?'On track, with one or two things to watch':'On track. Keep doing what you are doing';
+  const bits=[];if(days.size)bits.push(`${days.size} study day${days.size>1?'s':''} in the last fortnight`);if(moved)bits.push(`${moved} dot point${moved>1?'s':''} moved to exam-ready`);if(r7)bits.push(`${r7} cards reviewed this week`);
+  const mot=(bits.length?bits.join(', ').replace(/, ([^,]*)$/,' and $1')+'. ':'')+(plan?`Your best next move is ${plan.P.s.name}.`:'');
+  return{goals,ins,per,plan,head,mot};
+}
+let coachLast=null;
+function rCoach(){
+  const c=coachLast=coach(),C={bad:'var(--r)',warn:'var(--a)',good:'var(--t)',tip:'var(--b)'},L={bad:'Fix now',warn:'Watch',good:'Going well',tip:'Tip'};
+  $('cHead').textContent=c.head;$('cMot').textContent=c.mot;
+  $('cGoals').innerHTML=c.goals.map(g=>{const pct=Math.min(100,g.v/g.g*100),ex=Math.min(100,g.exp/g.g*100),ok=g.v>=g.exp;return`<div class="gl"><div class="row" style="justify-content:space-between"><b>${g.n}</b><span class="sm ${ok?'':'mut'}">${f1(g.v)} of ${g.g} hrs${g.part?' (from your first log)':''} · ${ok?'on pace':f1(g.exp-g.v)+' behind'}</span></div><div class="gb"><b style="width:${pct}%;background:${ok?'var(--t)':'var(--a)'}"></b><i style="left:${ex}%" title="Pace for today"></i></div></div>`}).join('')+'<p class="sm mut" style="margin:0">The white tick marks where you need to be today to stay on pace.</p>';
+  const p=c.plan;
+  $('cPlan').innerHTML=p?`<div class="row" style="justify-content:space-between"><span class="tag" style="background:${esc(p.P.s.color)};color:#0b1433">${esc(p.P.s.name)}</span><span class="sm mut">50 min · ${esc(p.task)}</span></div><p class="sm mut" style="margin:0">Why: ${esc(p.why)}.</p><ol class="steps2">${p.steps.map(([m,s])=>`<li><b>${m} min</b><span>${esc(s)}</span></li>`).join('')}</ol>`:'<div class="empty">Add your subjects to get a plan.</div>';
+  $('cStart').disabled=$('cPrac').disabled=!p;
+  const card=i=>`<div class="ci"><span class="dot" style="background:${C[i.lvl]}"></span><div><span class="sm" style="color:${C[i.lvl]};font-weight:700">${L[i.lvl]}</span><b>${esc(i.title)}</b><p>${esc(i.d)}</p></div></div>`;
+  $('cIns').innerHTML=c.ins.length?c.ins.slice(0,6).map(card).join('')+(c.ins.length>6?`<details style="grid-column:1/-1"><summary class="sm" style="cursor:pointer;padding:8px 0">${c.ins.length-6} more</summary><div class="ins" style="margin-top:10px">${c.ins.slice(6).map(card).join('')}</div></details>`:''):'<div class="empty">Nothing to flag yet.</div>';
+  $('cTab').innerHTML='<thead><tr><th>Subject</th><th>Last 7 days</th><th>Target a week</th><th>Average focus</th><th>Exam-ready</th><th>Next deadline</th></tr></thead><tbody>'+c.per.map(p=>`<tr><td><b>${esc(p.s.name)}</b></td><td style="color:${p.h7<p.tgt*.6?'var(--a)':'inherit'}">${f1(p.h7)} hrs</td><td>${f1(p.tgt)} hrs</td><td>${p.q==null?'–':f1(p.q)+' / 5'}</td><td>${p.pct==null?'–':Math.round(p.pct*100)+'% ('+p.ready+'/'+p.rows+')'}</td><td>${p.ia?esc(p.ia.kind)+' in '+p.iaDays+' d':'–'}</td></tr>`).join('')+'</tbody>';
+  const has=!!S.settings.qsUrl;$('cAi').disabled=IN_CLAUDE||!has;
+  $('cAiNote').textContent=IN_CLAUDE?'Plug in your own service to get a written, tutor-style review of everything above. It only runs in the independent version of Steady (see the README), so this button is off here.':has?'Sends a summary of your hours, deadlines, focus ratings and session notes to your service, and shows its written feedback here.':'Add your service address under Subjects & data to get a written, tutor-style review of everything above.';
+}
+async function writtenReview(){
+  const c=coachLast||coach(),url=S.settings.qsUrl.replace(/\/generate\/?$/,'/coach');
+  const summary={today:today(),examDate:S.settings.examDate||null,goals:c.goals.map(g=>({name:g.n,hours:+f1(g.v),goal:g.g,paceForToday:+f1(g.exp)})),
+    subjects:c.per.map(p=>({subject:p.s.name,hoursLast7Days:+f1(p.h7),targetPerWeek:+f1(p.tgt),averageFocus:p.q==null?null:+f1(p.q),examReadyPercent:p.pct==null?null:Math.round(p.pct*100),nextDeadline:p.ia?{name:p.ia.name,kind:p.ia.kind,daysAway:p.iaDays}:null,recallCardsDue:p.due,mistakeRetestsDue:p.retest})),
+    findings:c.ins.map(i=>i.title+': '+i.d),nextSessionPlan:c.plan?{subject:c.plan.P.s.name,steps:c.plan.steps.map(([m,s])=>m+' min: '+s)}:null,
+    recentSessions:S.sessions.slice(0,15).map(s=>({day:s.day,subject:sub(s.sub).name,task:s.task,minutes:s.min,focus:s.q||null,topic:s.topic||'',note:s.note||''}))};
+  $('cAi').disabled=true;$('cAiOut').textContent='Writing your review…';
+  try{const r=await fetch(url,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({summary})});if(!r.ok)throw 0;const j=await r.json();
+    const box=$('cAiOut');box.textContent='';String(j.feedback||'').split(/\n{2,}/).forEach(t=>{const p=document.createElement('p');p.textContent=t.trim();box.appendChild(p)})}
+  catch(e){$('cAiOut').textContent="Your service didn't answer. Check the address under Subjects & data and that QS_ variables are set on Vercel."}
+  $('cAi').disabled=false;
+}
+
+/* ---------- mistakes ---------- */
+function rErr(){
+  const f=$('eFilter').value,t=today();
+  let L=S.errs.filter(e=>f==='all'||(f==='done'?e.done:f==='due'?!e.done&&e.due<=t:!e.done));
+  L.sort((a,b)=>a.due<b.due?-1:1);
+  $('errList').innerHTML=L.map(e=>e.done?`<div class="qi"><div><b>${esc(e.src)}</b><div class="sm mut">${esc(sub(e.sub).name)} · ${esc(e.type)} · cleared</div></div><button class="x" data-dele="${esc(e.id)}">Remove</button></div>`:
+    e.due<=t?qRow(e):`<div class="qi"><div><b>${esc(e.src)}</b><div class="sm mut">${esc(sub(e.sub).name)} · ${esc(e.type)}${e.cuf?' · '+esc(e.cuf):''} · retest in ${daysBetween(t,e.due)} days</div>${e.note?`<div class="sm">${esc(e.note)}</div>`:''}<div class="steps">${INT.map((d,i)=>`<i class="${i<e.lvl?'on':''}"></i>`).join('')}</div></div><button class="x" data-dele="${esc(e.id)}">Remove</button></div>`).join('')||'<div class="empty">Nothing here. Log every mark you drop in practice: the pattern matters more than any single mistake.</div>';
+  const ty=['Concept gap','Careless algebra','Misread','Time'],c=ty.map(x=>S.errs.filter(e=>e.type===x).length),m=Math.max(1,...c);
+  $('types').innerHTML=ty.map((x,i)=>`<div><span>${x}</span><i><b style="width:${c[i]/m*100}%"></b></i><span>${c[i]}</span></div>`).join('');
+  const br={};S.errs.forEach(e=>{const k=(e.cuf||'').trim();if(k)br[k]=(br[k]||0)+1});
+  const bl=Object.entries(br).sort((a,b)=>b[1]-a[1]).slice(0,8);
+  $('bridges').innerHTML=bl.length?bl.map(([k,n])=>`<span class="tag" style="font-size:14px">${esc(k)} · ${n}</span>`).join(''):'<span class="sm mut">Bridges you tag, like Trig + Vectors, rank here.</span>';
+}
+function review(id,ok){
+  const e=S.errs.find(x=>x.id===id);if(!e)return;const t=today();
+  if(ok){e.lvl++;if(e.lvl>=INT.length){e.done=true}else{const nd=addDays(e.day,INT[e.lvl]);e.due=nd>t?nd:addDays(t,INT[e.lvl]-INT[e.lvl-1])}}
+  else{e.lvl=0;e.day=t;e.due=addDays(t,INT[0])}
+  save('errs');
+}
+
+/* ---------- resources ---------- */
+function rRes(){
+  const q=$('rq').value.trim(),toks=q.toLowerCase().split(/\s+/).filter(Boolean);
+  const L=S.res.filter(r=>{const h=[r.title,r.type,sub(r.sub).name,(r.tags||[]).join(' ')].join(' ').toLowerCase();return toks.every(t=>h.includes(t))});
+  $('resCount').textContent=`${L.length} of ${S.res.length}`;
+  $('resList').innerHTML=S.res.length?(L.slice(0,60).map(r=>`<div class="rr"><div><a href="${/^https:\/\//.test(r.url)?esc(r.url):'#'}" target="_blank" rel="noopener"><b>${esc(r.title)}</b></a><div class="sm mut">${esc(sub(r.sub).name)} · ${esc(r.type)}${(r.tags||[]).map(t=>' <span class="tag">'+esc(t)+'</span>').join('')}</div></div><button class="x" data-delr="${esc(r.id)}">Remove</button></div>`).join('')||'<div class="empty">Nothing in your library matches. Try the web searches below.</div>'):'<div class="empty">Your library is empty. Add links to past papers, marking guides, your Drive notes and exemplars below, and they become searchable here instantly.</div>';
+  const t=q||'topic',g=s=>'https://www.google.com/search?q='+encodeURIComponent(s);
+  const L2=[['QCAA site',`site:qcaa.qld.edu.au ${t}`,g],['QCAA past papers (PDF)',`site:qcaa.qld.edu.au ${t} external assessment filetype:pdf`,g],['VCAA site',`site:vcaa.vic.edu.au ${t}`,g],['VCAA exam reports',`site:vcaa.vic.edu.au ${t} examination report`,g],['Video walkthroughs',`${t} worked example`,s=>'https://www.youtube.com/results?search_query='+encodeURIComponent(s)],['Whole web',`${t} senior exam questions`,g]];
+  $('launch').innerHTML=L2.map(([n,s,f])=>`<a href="${esc(f(s))}" target="_blank" rel="noopener"><b>${n}</b><span>${esc(s)}</span></a>`).join('');
+}
+
+/* ---------- data dialog ---------- */
+function rData(){
+  $('subs').innerHTML=subs().map(s=>`<div><input type="color" value="${esc(s.color)}" data-sc="${esc(s.id)}" aria-label="Colour"><input value="${esc(s.name)}" data-sn="${esc(s.id)}" aria-label="Subject name"><input type="number" min="0" step="0.5" value="${esc(s.wk||'')}" data-sw="${esc(s.id)}" placeholder="hrs/wk" aria-label="Weekly target hours"><button class="x" data-sd="${esc(s.id)}">Remove</button></div>`).join('');
+  $('gMin').value=S.settings.goalMin;$('gMax').value=S.settings.goalMax;$('gMon').value=S.settings.goalMonth||Math.round(S.settings.goalMax*4.33);$('gYr').value=S.settings.goalYear||800;$('gYs').value=S.settings.yearStart||today().slice(0,4)+'-01-01';$('gEx').value=S.settings.examDate||'';$('qsUrl').value=S.settings.qsUrl||'';
+  $('qsInfo').textContent=IN_CLAUDE?'For the independent version: paste the address of your own question service here, and the generator can use it instead of the built-in rules. It can\'t be reached from inside Claude.':'Optional. Paste the address of your own question service (see the README). Leave blank to use the built-in generator.';
+  $('syncInfo').textContent=db?'Your data saves to your account automatically and opens the same on your phone and laptop. Keep a downloaded backup too.':'Your data saves in this browser only. Download a backup now and then so you never lose it, and restore it on another device.';
+}
+
+/* ---------- routing & render ---------- */
+const VIEWS=['dashboard','coach','timer','syllabus','recall','mistakes','resources'];
+let view='dashboard';
+function route(){const h=location.hash.slice(1);view=VIEWS.includes(h)?h:'dashboard';VIEWS.forEach(v=>$('v-'+v).hidden=v!==view);document.querySelectorAll('nav a').forEach(a=>a.getAttribute('href')==='#'+view?a.setAttribute('aria-current','page'):a.removeAttribute('aria-current'));render()}
+function render(){({dashboard:rDash,coach:rCoach,timer:rTimer,syllabus:rSyl,recall:rRecall,mistakes:rErr,resources:rRes})[view]()}
+
+/* ---------- events ---------- */
+addEventListener('hashchange',route);
+document.addEventListener('click',e=>{
+  const b=e.target.closest('button');if(!b)return;const d=b.dataset;
+  if(d.pass)review(d.pass,true);else if(d.miss)review(d.miss,false);
+  else if(d.delia){S.ias=S.ias.filter(x=>x.id!==d.delia);save('ias')}
+  else if(d.dels){S.sessions=S.sessions.filter(x=>x.id!==d.dels);save('sessions')}
+  else if(d.dele){S.errs=S.errs.filter(x=>x.id!==d.dele);save('errs')}
+  else if(d.delr){S.res=S.res.filter(x=>x.id!==d.delr);save('res')}
+  else if(d.delc){S.cards=S.cards.filter(x=>x.id!==d.delc);save('cards')}
+  else if(d.delsyl){S.syl=S.syl.filter(x=>x.id!==d.delsyl);save('syl')}
+  else if(d.st)setP(d.st,'stage',+d.v);
+  else if(d.find){const r=findRow(d.find);$('rq').value=r?r.dp:'';location.hash='resources'}
+  else if(d.tocard){const r=findRow(d.tocard);if(r){const q=/^(explain|describe|define|state|calculate|determine|compare|apply|analyse|sketch|solve|prove|identify)\b/i.test(r.dp)?r.dp:`Explain: ${r.dp}`;addCard(r.sub,q+(r.off?` (Unit ${r.unit}: ${r.topic})`:''),'','Syllabus');save('cards',true);b.innerHTML='✓';b.title='Added to active recall';b.disabled=true}}
+  else if(d.g!=null)gradeCur(+d.g);
+  else if(d.mode)setMode(d.mode);
+  else if(d.rate){openRate(d.rate);$('rate').scrollIntoView({behavior:'smooth',block:'center'})}
+  else if(d.rq){rateQ=+d.rq;markRate()}
+  else if(d.prac){const [ps,pu,pt]=d.prac.split('|');location.hash='recall';route();setMode('syl');$('sqSub').value=ps;$('sqUnit').value=pu;fillTopics();$('sqTopic').value=pt;$('sqFocus').value='all';runSylGen()}
+  else if(d.gdel){gen=gen.filter(g=>g.id!==d.gdel);rGen()}
+  else if(d.l&&!tm.start){tm={len:+d.l,start:null,left:null};saveTm();tick()}
+  else if(d.sd){if(subs().length>1){S.settings.subjects=subs().filter(s=>s.id!==d.sd);save('settings');fillSelects();rData()}}
+});
+document.addEventListener('change',e=>{const d=e.target.dataset;
+  if(d.ck)setP(d.id,d.ck,e.target.checked);
+  else if(d.sn){const s=subs().find(x=>x.id===d.sn);s.name=e.target.value.trim()||s.name;save('settings');fillSelects()}
+  else if(d.sc){subs().find(x=>x.id===d.sc).color=e.target.value;save('settings')}
+  else if(d.sw){subs().find(x=>x.id===d.sw).wk=Math.max(0,+e.target.value||0)||'';save('settings')}
+  else if(d.gon){const g=gen.find(x=>x.id===d.gon);if(g)g.on=e.target.checked;$('genAdd').textContent=`Add ${gen.filter(g=>g.on).length} selected`}
+});
+document.addEventListener('input',e=>{const d=e.target.dataset;if(d.gq){const g=gen.find(x=>x.id===d.gq);if(g)g.q=e.target.value}else if(d.ga){const g=gen.find(x=>x.id===d.ga);if(g)g.a=e.target.value}});
+document.addEventListener('keydown',e=>{if(view!=='recall'||!rv.cur||/TEXTAREA|INPUT|SELECT/.test(document.activeElement.tagName))return;if(e.key===' '&&!rv.shown){e.preventDefault();reveal()}else if(rv.shown&&/^[1-4]$/.test(e.key))gradeCur(+e.key-1)});
+$('iaForm').onsubmit=e=>{e.preventDefault();S.ias.push({id:uid(),sub:$('iaSub').value,name:$('iaName').value.trim(),kind:$('iaKind').value,date:$('iaDate').value});$('iaName').value='';save('ias')};
+$('tStart').onclick=()=>{if(tm.start)return;const l=tLeft();tm.start=Date.now()-(tm.len*60-l)*1000;tm.left=null;saveTm();$('tNote').textContent='Phone in another room. One task only.';tick()};
+$('tPause').onclick=()=>{if(!tm.start)return;tm.left=tLeft();tm.start=null;saveTm();tick()};
+$('tStop').onclick=()=>{const done=Math.floor((tm.len*60-tLeft())/60);tm={len:tm.len,start:null,left:null};saveTm();if(done>=1){logSession(done);$('tNote').textContent=`Logged ${done} minutes.`}tick()};
+$('pMarks').oninput=setPace;$('pRate').oninput=setPace;
+$('pStart').onclick=()=>{if(pc.start)return;setPace();pc.start=Date.now();pc.ended=0};
+$('pReset').onclick=()=>{pc.start=null;pc.ended=0;$('paceAt').textContent='Set the marks, then start.';setPace()};
+$('manForm').onsubmit=e=>{e.preventDefault();const id=uid();S.sessions.unshift({id,sub:$('mSub').value,task:'Logged later',min:+$('mMin').value,day:today(),at:Date.now()});$('mMin').value='';save('sessions');openRate(id)};
+['fSub','fUnit','fStage'].forEach(i=>$(i).onchange=()=>{pref('f_'+i,$(i).value);rSyl()});$('fText').oninput=rSyl;
+$('sylForm').onsubmit=e=>{e.preventDefault();S.syl.push({id:uid(),sub:$('aSub').value,unit:+$('aUnit').value,topic:$('aTopic').value.trim(),stage:0,b:false,t:false});$('aTopic').value='';save('syl')};
+$('rvSub').onchange=rRecall;$('rvStart').onclick=startReview;$('rvShow').onclick=reveal;$('rvEnd').onclick=()=>{rv={q:[],cur:null,shown:false,done:0};rRecall()};
+$('cardFind').oninput=rCards;
+$('cardForm').onsubmit=e=>{e.preventDefault();addCard($('cSub').value,$('cQ').value,$('cA').value,'My card');$('cQ').value='';$('cA').value='';save('cards')};
+$('rateSave').onclick=()=>{const s=S.sessions.find(x=>x.id===rateId);if(s){s.q=rateQ||null;s.note=$('rateNote').value.trim();s.topic=$('rateTopic').value;save('sessions')}$('rate').hidden=true;rateId=null};
+$('rateSkip').onclick=()=>{$('rate').hidden=true;rateId=null};
+$('cStart').onclick=()=>{const p=coachLast&&coachLast.plan;if(!p)return;location.hash='timer';route();$('tSub').value=p.P.s.id;$('tTask').value=p.task;if(!tm.start){tm={len:50,start:null,left:null};saveTm()}$('tNote').textContent='Plan: '+p.steps.map(([m,x])=>m+' min '+x.split(':')[0].toLowerCase()).join(' → ');tick()};
+$('cPrac').onclick=()=>{const p=coachLast&&coachLast.plan;if(!p)return;location.hash='recall';route();setMode('syl');$('sqSub').value=p.P.s.id;$('sqUnit').value=p.focus[0]?String(p.focus[0].unit):'';fillTopics();if(p.focus[0])$('sqTopic').value=p.focus[0].topic;$('sqFocus').value='weak';runSylGen()};
+$('cAi').onclick=writtenReview;
+$('genGo').onclick=runGen;$('sqGo').onclick=runSylGen;$('sqSub').onchange=fillTopics;$('sqUnit').onchange=fillTopics;
+$('genAll').onclick=()=>{const on=!gen.every(g=>g.on);gen.forEach(g=>g.on=on);rGen()};
+$('genAdd').onclick=()=>{const k=gen.filter(g=>g.on&&g.q.trim());k.forEach(g=>addCard(g.sub||$('gSub').value,g.q,g.a,g.src||genSrc));gen=[];rGen();$('docIn').value='';$('docPaste').value='';$('genMsg').textContent=`Added ${k.length} cards. They're due now.`;save('cards')};
+const drop=$('drop');['dragenter','dragover'].forEach(t=>drop.addEventListener(t,e=>{e.preventDefault();drop.classList.add('on')}));['dragleave','drop'].forEach(t=>drop.addEventListener(t,e=>{e.preventDefault();drop.classList.remove('on')}));
+drop.addEventListener('drop',e=>{if(e.dataTransfer.files.length){$('docIn').files=e.dataTransfer.files;$('genMsg').textContent=[...e.dataTransfer.files].map(f=>f.name).join(', ')+' ready.'}});
+$('docIn').onchange=()=>{$('genMsg').textContent=[...$('docIn').files].map(f=>f.name).join(', ')+' ready. Pick the subject and generate.'};
+$('errForm').onsubmit=e=>{e.preventDefault();const t=today();S.errs.unshift({id:uid(),sub:$('eSub').value,src:$('eSrc').value.trim(),type:$('eType').value,cuf:$('eCuf').value.trim(),note:$('eNote').value.trim(),day:t,lvl:0,due:addDays(t,3),done:false,at:Date.now()});['eSrc','eCuf','eNote'].forEach(i=>$(i).value='');save('errs')};
+$('eFilter').onchange=rErr;$('rq').oninput=rRes;
+$('resForm').onsubmit=e=>{e.preventDefault();S.res.push({id:uid(),title:$('rTitle').value.trim(),url:$('rUrl').value.trim(),sub:$('rSub').value,type:$('rType').value,tags:$('rTags').value.split(',').map(s=>s.trim()).filter(Boolean)});['rTitle','rUrl','rTags'].forEach(i=>$(i).value='');save('res')};
+$('rJsonGo').onclick=()=>{try{const a=JSON.parse($('rJson').value);if(!Array.isArray(a))throw 0;let n=0;a.forEach(o=>{if(!o||!o.title||!/^https:\/\//.test(o.url||''))return;const s=subs().find(x=>x.name.toLowerCase()===String(o.subject||'').toLowerCase());S.res.push({id:uid(),title:String(o.title),url:String(o.url),sub:s?s.id:'',type:String(o.type||'Other'),tags:Array.isArray(o.tags)?o.tags.map(String):[]});n++});$('rJsonMsg').textContent=`Added ${n}.`;$('rJson').value='';save('res')}catch(err){$('rJsonMsg').textContent='That isn’t a valid JSON list.'}};
+$('openData').onclick=()=>{rData();$('dlg').showModal()};$('dlgClose').onclick=()=>$('dlg').close();
+$('subForm').onsubmit=e=>{e.preventDefault();const cs=['#4fc1c6','#f7e463','#ff7a5c','#8fa0ff','#ff9ecb','#c8a2ff','#7fd6ff','#ffb86b'];S.settings.subjects.push({id:uid(),name:$('newSub').value.trim(),color:cs[subs().length%cs.length]});$('newSub').value='';save('settings');fillSelects();rData()};
+$('gMin').onchange=$('gMax').onchange=()=>{S.settings.goalMin=Math.max(1,+$('gMin').value||18);S.settings.goalMax=Math.max(S.settings.goalMin,+$('gMax').value||22);save('settings')};
+$('gMon').onchange=()=>{S.settings.goalMonth=Math.max(1,+$('gMon').value||0)||'';save('settings')};$('gYr').onchange=()=>{S.settings.goalYear=Math.max(1,+$('gYr').value||0)||'';save('settings')};$('gYs').onchange=()=>{S.settings.yearStart=$('gYs').value;save('settings')};$('gEx').onchange=()=>{S.settings.examDate=$('gEx').value;save('settings')};
+$('qsUrl').onchange=()=>{const v=$('qsUrl').value.trim();S.settings.qsUrl=/^https:\/\//.test(v)?v:'';save('settings')};
+const backup=()=>JSON.stringify({app:'steady',version:2,exported:new Date().toISOString(),data:S},null,1);
+$('exCopy').onclick=async()=>{try{await navigator.clipboard.writeText(backup());$('imMsg').textContent='Backup copied.'}catch(e){$('imTxt').value=backup();$('imMsg').textContent='Copy the text above.'}};
+$('exDl').onclick=async()=>{const fn='steady-backup-'+today()+'.json';
+  try{if(IN_CLAUDE){const dl=await window.claude.use('downloads');if(!dl)throw 0;await dl.save({filename:fn,data:backup()})}
+    else{const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([backup()],{type:'application/json'}));a.download=fn;document.body.appendChild(a);a.click();setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove()},500)}
+    $('imMsg').textContent='Backup saved.'}
+  catch(e){$('imTxt').value=backup();$('imMsg').textContent='Download isn’t available here, so the backup is in the box: copy it somewhere safe.'}};
+$('imGo').onclick=()=>{try{const o=JSON.parse($('imTxt').value),d=o.data||o;if(!d.settings||!Array.isArray(d.sessions))throw 0;KEYS.forEach(k=>{if(d[k]!=null){S[k]=d[k];save(k,true)}});fillSelects();rData();render();$('imTxt').value='';$('imMsg').textContent='Restored.'}catch(e){$('imMsg').textContent='That doesn’t look like a Steady backup.'}};
+addEventListener('claude:export',e=>{if(view==='syllabus')e.detail.setRows('#syl',sylRows().map(r=>({Subject:sub(r.sub).name,Unit:r.unit,Topic:r.topic,'Dot point':r.dp,Stage:STAGES[r.stage],'Textbook basics':r.b?'Yes':'No','Timed past exam Qs':r.t?'Yes':'No'})));else if(view==='recall')e.detail.setRows('#cardList',S.cards.map(c=>({Subject:sub(c.sub).name,Question:c.q,Answer:c.a,'Next review':c.due})));else if(view==='mistakes')e.detail.setRows('#errList',S.errs.map(x=>({Subject:sub(x.sub).name,Source:x.src,Type:x.type,'CUF bridge':x.cuf,Note:x.note,'Next retest':x.done?'Cleared':x.due})))});
+
+/* ---------- boot ---------- */
+function start(){
+  fillSelects();
+  ['fSub','fUnit','fStage'].forEach(i=>{const v=pref('f_'+i);if(v!=null&&[...$(i).options].some(o=>o.value===v))$(i).value=v});
+  if(pref('f_fSub')==null)$('fSub').value=subs()[0]?.id||'';
+  setMode(pref('genMode')||'syl');fillTopics();
+  $('iaDate').value=addDays(today(),14);route();setPace();tick();setInterval(tick,500);setTimeout(connect,0)}
+const h=window.claude?.hot;
+h?.snapshot?.(()=>({view}));
+h?.ready?h.ready(()=>start()):start();
+}
+</script>
+</body>
+</html>
