@@ -1,6 +1,6 @@
 # Steady
 
-A study website for senior students: a Coach that reviews study hours, focus ratings, deadlines and syllabus progress and plans the next session; focus and exam-pacing timers, the full QCAA syllabus (Units 1–4) for six subjects with mastery tracking, active recall with spaced repetition, a question generator for uploaded notes, a mistake log with retests, and a resource search.
+A study website for senior students: a Results & TEA tab (gradebook plus a scaled-score and TEA estimate using QTAC's 2025 scaling data), a Coach that reviews study hours, focus ratings, deadlines and syllabus progress and plans the next session; focus and exam-pacing timers, the full QCAA syllabus (Units 1–4) for six subjects with mastery tracking, active recall with spaced repetition, a question generator for uploaded notes, a mistake log with retests, and a resource search.
 
 It is a static site: there is no server or database to set up. Each student's data is saved in their own browser, and the **Subjects & data** menu has backup and restore (download or copy a JSON backup).
 
@@ -67,5 +67,7 @@ Both hosts let you connect a domain you buy (for example `steadystudy.com.au`, a
 
 - **Data lives in each browser.** If a student clears their browser data, their progress goes too. Remind people to download a backup. Syncing between devices needs accounts, for example Supabase (free tier). That's a good next step.
 - **Privacy.** Uploaded notes, study logs and session notes stay in the student's own browser. They're only sent anywhere when the student clicks a button that uses your service, and then they go to your provider. Most of your users will be under 18, so put a short, plain privacy note on the site saying exactly that. Choose a provider that doesn't train on submitted data.
+- **Mistake photos** are stored in the browser on the device where they were added (IndexedDB). They aren't in the JSON backup.
+- **Scaling data.** The TEA estimate uses raw-to-scaled points from the QTAC ATAR Report 2025. Update the `SCALE` table in `index.html` when QTAC publishes a new report.
 - **Syllabus credit.** Keep the attribution line under the Syllabus matrix. The dot points are condensed from the QCAA 2025 General senior syllabuses, © State of Queensland (QCAA) 2024, licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0, copyright notice: https://www.qcaa.qld.edu.au/copyright). The licence doesn't let you suggest the QCAA endorses Steady, and you may not use the QCAA logo.
 - **Syllabus updates.** The QCAA revises syllabuses from time to time. To update dot points, edit `syllabus.json`. Each entry has `id`, subject `s`, unit `u`, topic `t` and dot point `d`. Keep existing `id`s the same so students' progress stays attached.
